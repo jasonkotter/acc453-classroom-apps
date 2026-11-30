@@ -311,13 +311,16 @@
         const msg = /fetch|network|load failed|timed? ?out/i.test(e.message) ? 'That did not reach the server. Check your connection, then send it again.' : e.message;
         await refresh(true); const el = $('receipt'); if (el) { el.textContent = msg; el.className = 'msg bad'; } return false; }
     }
-    /* Keep what a student is typing when the screen redraws. */
+    /* Keep what a student is typing when the screen redraws. A receipt or error message is kept
+       only while the screen shows the same round, phase, and step: a message about step 1 must not
+       sit under step 2's empty form. */
     function preserve(root, draw) {
       const vals = {}, act = document.activeElement, actId = act && root.contains(act) ? act.id : null;
       let sel = null; try { sel = actId ? [act.selectionStart, act.selectionEnd] : null; } catch { sel = null; }
       root.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => { if (el.dataset.keep !== 'no') vals[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
-      const rc = root.querySelector('#receipt'), keepMsg = rc && rc.textContent.trim() ? [rc.textContent, rc.className] : null;
-      draw();
+      const screen = S ? `${S.roundNo}:${S.phase}:${S.step}` : '', sameScreen = root.dataset.screen === screen;
+      const rc = root.querySelector('#receipt'), keepMsg = sameScreen && rc && rc.textContent.trim() ? [rc.textContent, rc.className] : null;
+      draw(); root.dataset.screen = screen;
       const rc2 = root.querySelector('#receipt'); if (keepMsg && rc2 && !rc2.textContent.trim()) { rc2.textContent = keepMsg[0]; rc2.className = keepMsg[1]; }
       for (const id in vals) { const el = root.querySelector('#' + CSS.escape(id)); if (el && el.dataset.keep !== 'no') { if (el.type === 'checkbox') el.checked = vals[id]; else el.value = vals[id]; } }
       if (actId) { const el = root.querySelector('#' + CSS.escape(actId)); if (el) { el.focus(); try { if (sel) el.setSelectionRange(sel[0], sel[1]); } catch { } } }
