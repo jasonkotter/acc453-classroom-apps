@@ -18,6 +18,7 @@ About 15 minutes.
 |---|---|
 | 3 min | Join. Read the opening script. |
 | 4 min | **Barter.** Show round → Open trading. Students stand up, walk, and trade. Close trading when the timer reaches 0:00. Reveal. |
+| 4 min (optional) | **One good wanted by many.** Before Money, select the preset "Barter: one good is wanted by many." Read the extra line of the script. Open, close at 0:00, reveal; point at the bar chart of goods held only to trade on. |
 | 4 min | **Money.** Show next round (already selected) → Open trading → close at 0:00 → Reveal. |
 | 4 min | Debrief with the comparison on the screen (Begin debrief shows the questions). |
 
@@ -27,13 +28,19 @@ About 15 minutes.
 what you have, and what you want. Stand up, walk around, and talk: call out what you have and
 what you want. When you find a trade, enter your partner's tag and the goods and send the offer;
 they accept on their phone. Once you have what you want, you're done. You have three minutes."
-For the money round: "Same game, new goods, and everyone also has one token. Anyone will take a
+For the optional middle round: "Still no money. But this time one good is held by about a quarter
+of you and wanted by about a quarter. I won't tell you which one. If you can't find a direct trade,
+which good would you be willing to take?" For the money round: "Same game, new goods, and everyone also has one token. Anyone will take a
 token for a good."
 
 ## What to expect
 
 - Barter: a minority finish, mostly in the first minute (the lucky double coincidences), then the
   line goes flat. A few students may start accepting goods they do not want; ask them why.
+- One good wanted by many (if run): watch whether students who cannot find a direct trade start
+  accepting the widely wanted good. If they do, that good is starting to work as money; ask how
+  they figured out which good it was. If they do not, ask what they would have needed to know.
+  Neither outcome has been seen with students.
 - Money: most finish, usually in two trades each (sell what you have, buy what you want).
 - Students who arrive late play from the next round.
 
@@ -43,6 +50,8 @@ token for a good."
 
 - Why did barter stall? What did you need to find?
 - Did anyone take a good they did not want? Which good would you have taken, and why?
+- (Middle round.) Why take a good you do not want? Why that one? What would make the class stop
+  accepting it?
 - What did the token do? Would it have worked if no one trusted it?
 - Which functions of money did you just see? (Medium of exchange first; the others are 01.2.)
 

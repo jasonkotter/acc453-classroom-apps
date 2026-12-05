@@ -1,4 +1,4 @@
-/* Barter Market on the shared classroom toolkit. Rules: SPEC.md.
+/* Barter Market on the shared classroom toolkit. Rules: archive/classroom/specs/barter-market.md.
    Trades run on the server (cls_trade in _shared/schema.sql), so two students' goods are
    swapped in one step and the same good can never be traded twice. */
 (function () {
@@ -11,13 +11,17 @@
   const fields = [
     { id: 'nGoods', label: 'Kinds of goods', type: 'number', min: 3, max: 10 },
     { id: 'minutes', label: 'Minutes to trade', type: 'number', min: 1, max: 15, step: 0.5 },
-    { id: 'money', label: 'Money: one token each; any good sells for a token', type: 'checkbox' }
+    { id: 'money', label: 'Money: one token each; any good sells for a token', type: 'checkbox' },
+    { id: 'staple', label: 'Widely wanted good (none for an even market)', type: 'select', options: [['', 'None: every good wanted equally'], ...GOODS.map(g => [g[0], `${g[1]} ${g[2]}`])] },
+    { id: 'stapleShare', label: 'Share of the class that holds it, and that wants it (%)', type: 'number', min: 10, max: 40, step: 5 }
   ];
   const presets = [
     { id: 'barter', label: 'Barter', note: 'Goods for goods only. You may accept a good you do not want, if you think you can trade it on.', values: { nGoods: 8, minutes: 3, money: false } },
+    { id: 'staple', label: 'Barter: one good is wanted by many', note: 'Still no money: goods for goods only. New draw, and one change: a quarter of you hold the same good and a quarter want it. Nobody is told which good. Watch what people accept to trade on.', values: { nGoods: 8, minutes: 3, money: false, staple: 'salt', stapleShare: 25 } },
     { id: 'money', label: 'Money', note: 'Same goods and wants, new random draw. Everyone also gets one token, and any good can be sold for a token or bought with one.', values: { nGoods: 8, minutes: 3, money: true } }
   ];
-  const clean = v => ({ nGoods: Math.max(3, Math.min(10, Math.round(Number(v.nGoods) || 8))), minutes: Math.max(1, Math.min(15, Number(v.minutes) || 3)), money: !!v.money });
+  const clean = v => { const nGoods = Math.max(3, Math.min(10, Math.round(Number(v.nGoods) || 8))), ids = GOODS.slice(0, nGoods).map(g => g[0]);
+    return { nGoods, minutes: Math.max(1, Math.min(15, Number(v.minutes) || 3)), money: !!v.money, staple: ids.includes(v.staple) ? v.staple : '', stapleShare: Math.max(10, Math.min(40, Math.round(Number(v.stapleShare) || 25))) }; };
   function buildSettings(v) {
     const s = clean(v), ids = GOODS.slice(0, s.nGoods).map(g => g[0]);
     s.goods = ids; s.price = 1;
@@ -36,11 +40,12 @@
       '<b>Walk around the room</b> and talk: call out what you have and what you want.',
       'To trade, enter your partner\'s tag and the goods, and send the offer. Your partner accepts it on their phone, and the goods change hands at once.',
       'When you hold the good you want, you consume it and you are <b>done</b>. Keep helping others if you like.',
+      s.staple && !s.money ? `One good in this market is held by about ${s.stapleShare}% of you and wanted by about ${s.stapleShare}%. Nobody is told which: you find out by talking.` : '',
       s.money ? 'You also have <b>one token</b>. Anyone will take a token for a good: you can <b>sell</b> your good for a token, then <b>buy</b> the good you want with it.' : 'There is no money: a trade is goods for goods. You may accept a good you do not want, if you think you can trade it on.',
       `You have ${s.minutes} minutes.`,
       'Rather not walk around? Trade from your seat: call out across the room, or pair with a neighbor who carries your offers. Tags work from anywhere.'
     ];
-    return '<ul class="rules">' + out.map(x => `<li>${x}</li>`).join('') + '</ul>';
+    return '<ul class="rules">' + out.filter(Boolean).map(x => `<li>${x}</li>`).join('') + '</ul>';
   }
 
   const EXAMPLE = `<details open><summary>Two ways to trade</summary><p class="note" style="margin:6px 0 0"><b>Direct:</b> Ana has 🍞 and wants 🐟; Ben has 🐟 and wants 🍞. They swap and both are done.<br>
@@ -50,7 +55,10 @@
   function assign({ S, settings, roster, rng }) {
     const s = settings, ids = s.goods, n = roster.length, priv = {};
     const people = ui.shuffle(roster.map(p => p.id), rng);
-    const has = people.map((_, i) => ids[i % ids.length]);
+    /* With a staple, about stapleShare% hold it and the same share want it; the other goods are
+       dealt round-robin over the rest. Every good is still wanted exactly as often as it is held. */
+    const k = s.staple && n >= 4 ? Math.max(1, Math.min(Math.floor(n / 2), Math.round(n * s.stapleShare / 100))) : 0, rest = ids.filter(g => g !== s.staple);
+    const has = people.map((_, i) => i < k ? s.staple : (k ? rest : ids)[(i - k) % (k ? rest : ids).length]);
     let want = ui.shuffle(has, rng);
     for (let i = 0; i < n; i++) if (want[i] === has[i]) {   // nobody may want what they hold: swap with someone it suits
       const j = want.findIndex((w, k) => k !== i && w !== has[i] && want[i] !== has[k]);
@@ -68,7 +76,9 @@
     const trades = ui.sum(ids.map(id => P[id].trades || 0)) / 2;
     const holding = ids.filter(id => !P[id].done && (P[id].goods || []).some(g => g !== P[id].start)).length;   // took a good they did not want
     const timeline = [[0, 0], ...times.map((t, i) => [Math.round(t), i + 1])];
-    return { result: { n: ids.length, done: done.length, trades, holding, median: ui.median(times), timeline, money: !!settings.money, seconds: settings.minutes * 60 } };
+    /* Goods held at the close by someone who neither started with them nor wants them: goods taken only to trade on. */
+    const onward = {}; for (const id of ids) for (const g of P[id].goods || []) if (g !== P[id].start && (P[id].done || g !== P[id].want)) onward[g] = (onward[g] || 0) + 1;
+    return { result: { n: ids.length, done: done.length, trades, holding, median: ui.median(times), timeline, money: !!settings.money, seconds: settings.minutes * 60, staple: settings.staple || '', indirect: done.filter(id => (P[id].trades || 0) >= 2).length, onward } };
   }
 
   /* ---------- projector ---------- */
@@ -81,10 +91,14 @@
     return `<h3 style="margin-top:0">Barter against money</h3>` + ui.table(['Round', 'Done', 'Share done', 'Trades', 'Trades per student done', 'Half of those done by'],
       done.map(h => { const r = h.result; return [`${h.roundNo}. ${esc(h.label)}`, `${r.done} of ${r.n}`, `<b>${ui.pct(r.done / Math.max(1, r.n))}</b>`, r.trades, r.done ? (r.trades / r.done).toFixed(1) : '—', r.median != null ? Math.round(r.median) + ' s' : '—']; })) + chart;
   }
+  function onwardBars(r, s) {
+    const on = r.onward || {}, tot = ui.sum(Object.values(on));
+    return `<p class="note" style="margin:8px 0 0"><b>${r.indirect ?? 0}</b> of ${r.done} done went through two or more trades. Snapshot at the close: goods already passed along do not show.</p><h3 style="margin:6px 0 0">Goods held at the close only to trade on</h3>${tot ? ui.bars(s.goods.map(g => ({ label: good(g), parts: [{ n: on[g] || 0, color: g === r.staple ? '#eb6834' : '#2a78d6' }], mark: g === r.staple ? 'wanted by many' : '' })), { height: 78, aria: 'Goods held only to trade on, by good' }) : '<p class="note">Nobody was holding a good only to trade on at the close.</p>'}`;
+  }
   function renderProjector(S, ctx) {
     const s = S.settings, head = `<div class="label">Round ${S.roundNo} · ${esc(S.label)}</div>`;
     if (S.phase === 'instructions')
-      return `${head}<h2>${s.money ? 'Now with money' : 'Trade by barter'}</h2><div class="split"><div>${rules(s)}${s.money ? '' : EXAMPLE}${ctx.joinLine()}</div><div>${comparison(S) || `<p class="sub">Goods in this market: ${s.goods.map(good).join(' · ')}</p>`}</div></div>`;
+      return `${head}<h2>${s.money ? 'Now with money' : s.staple ? 'Barter again: one good is wanted by many' : 'Trade by barter'}</h2><div class="split"><div>${rules(s)}${s.money ? '' : EXAMPLE}${ctx.joinLine()}</div><div>${comparison(S) || `<p class="sub">Goods in this market: ${s.goods.map(good).join(' · ')}</p>`}</div></div>`;
     if (S.phase === 'open' || S.phase === 'closed') {
       const pts = ctx.live.history.map(x => [Math.max(0, (x.t - S.pub.openedAt) / 1000), x.nDone / Math.max(1, S.nPlayers) * 100]);
       return `${head}<div class="split"><div><h2>${S.phase === 'open' ? 'Trading is open' : 'Trading is closed'}</h2>
@@ -97,7 +111,7 @@
     const r = h.result;
     return `${head}<div class="split"><div><div class="label">${r.money ? 'With money' : 'By barter'}</div><div class="lead">${ui.pct(r.done / Math.max(1, r.n))} got what they wanted</div>
       ${ui.tiles([['Students done', `${r.done} of ${r.n}`], ['Trades made', r.trades], ['Trades per student done', r.done ? (r.trades / r.done).toFixed(1) : '—'], ['Holding a good they took to trade on', r.holding]], 'two')}
-      </div><div>${comparison(S)}</div></div>`;
+      ${r.staple ? onwardBars(r, S.settings) : ''}</div><div>${comparison(S)}</div></div>`;
   }
 
   /* ---------- student ---------- */
@@ -160,7 +174,8 @@
     const goods = p.goods || [];
     for (const o of st.me.inbox) {   // accept anything that gets me what I want; sometimes take a good to trade on
       const d = o.data;
-      if (d.kind === 'swap' && goods.includes(d.get) && (d.give === p.want && !p.done || d.get !== p.want && rand() < 0.15)) return { trade: o.tag };
+      const popular = world.length ? world.filter(x => x.want === d.give).length / world.length : 0;   // how widely the offered good seems wanted
+      if (d.kind === 'swap' && goods.includes(d.get) && (d.give === p.want && !p.done || d.get !== p.want && rand() < 0.15 + Math.max(0, popular - 0.15))) return { trade: o.tag };
       if (d.kind === 'sell' && d.give === p.want && !p.done && (p.tokens || 0) >= 1) return { trade: o.tag };
       if (d.kind === 'buy' && goods.includes(d.get) && (d.get !== p.want || p.done)) return { trade: o.tag };
     }
@@ -170,6 +185,11 @@
     if (!p.done) {
       if (s.money && (p.tokens || 0) >= 1) { const w = heard.find(x => (x.goods || []).includes(p.want)); if (w) return { submit: { to: w.tag, kind: 'buy', get: p.want } }; }
       for (const w of heard) { const g = mine.find(x => x === w.want); if (g && (w.goods || []).includes(p.want)) return { submit: { to: w.tag, kind: 'swap', give: g, get: p.want } }; }
+      /* No double coincidence heard: give someone the good they want, and take back a good to trade
+         on, more readily when that good seems widely wanted. */
+      const pop = g => heard.filter(x => x.want === g).length / heard.length;
+      for (const w of heard) { const g = mine.find(x => x === w.want), h = (w.goods || []).find(x => x !== p.want && x !== g);
+        if (g && h && rand() < pop(h) - 0.1) return { submit: { to: w.tag, kind: 'swap', give: g, get: h } }; }
     }
     if (s.money && mine.length) { const w = heard.find(x => x.want === mine[0] && !x.done && (x.tokens || 0) >= 1); if (w) return { submit: { to: w.tag, kind: 'sell', give: mine[0] } }; }
     return null;
@@ -182,6 +202,7 @@
     const r = hh.result, per = r.done ? (r.trades / r.done).toFixed(1) : '—';
     return {
       explain: !r.trades ? `Nobody traded this round. What made it so hard to find a partner? What would have to be true about two people for a single swap to happen${r.money ? ', and why did the token not help' : ''}?` : `${r.done} of ${r.n} got what they wanted, in ${r.trades} trades (${per} per student done)${r.money ? '' : `, and ${r.holding} ended up holding a good they took only to trade on`}. ${r.money ? 'Compare with the barter round: what did the token let you do that no good could?' : 'Reconstruct one chain of trades someone used. Where did the double coincidence of wants fail, and how did people get around it?'}`,
+      ...(r.staple && !r.money ? { explain: `${r.done} of ${r.n} got what they wanted, in ${r.trades} trades; ${r.indirect ?? 0} of them by an indirect route (two or more trades). ${good(r.staple)} was held and wanted by about ${(hh.settings || {}).stapleShare || 25}% of you. Who accepted a good they did not want, to trade it on? Which good, and how did you find out it would be easy to pass along? At the close, ${ui.sum(Object.values(r.onward || {}))} goods were still being held only to trade on (${(r.onward || {})[r.staple] || 0} of them ${G[r.staple] ? G[r.staple][2].toLowerCase() : r.staple}); goods already passed along do not show.` } : {}),
       transfer: 'Cigarettes worked as money in prisoner-of-war camps, and phone airtime has worked as money in parts of Africa. What made each one acceptable? What could make people stop taking it, and what keeps people accepting dollars?',
       check: { q: 'Ana has bread and wants fish. Ben has fish and wants salt. Cy has salt and wants bread. There is no money, and trades are between two people. What is the fewest trades that gets all three what they want?',
         options: [['a', 'One'], ['b', 'Two'], ['c', 'Three'], ['d', 'It cannot be done without money']], answer: 'b',

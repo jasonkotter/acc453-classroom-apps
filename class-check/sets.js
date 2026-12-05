@@ -211,7 +211,7 @@ window.CLASS_CHECK_SETS = [
   {
     id: 'guess-release', title: 'Guess the Release', revote: false,
     keyNote: 'Compare the class with a benchmark, such as last month\'s value or the forecasters\' consensus, not only with the actual. First releases get revised: payrolls twice and then benchmarked each year, GDP in later estimates. One release is one noisy reading.',
-    note: 'Jan 21, after 03.3–03.4. Name the report and month aloud and give last month\'s value; type the actual at each reveal. Check the BLS and BEA calendars for what is out by Jan 21.',
+    note: 'Jan 21, after 03.3–03.4. Name the report and month aloud and give last month\'s value; type the actual at each reveal. Out by Jan 21 (scheduled): December jobs report (Jan 8), December CPI (Jan 13), 2026 Q3 GDP third estimate (Dec 23); Q4 GDP comes Jan 28.',
     questions: [
       { type: 'number', prompt: 'Payroll employment: the change in the most recent jobs report, in <b>thousands of jobs</b>.', unit: 'thousands', min: -2000, max: 2000, step: 1, answer: null, explain: 'Payroll changes are noisy and revised for two months, then benchmarked. One month is weak evidence.' },
       { type: 'number', prompt: 'The <b>unemployment rate</b> in the most recent jobs report.', unit: '%', min: 0, max: 25, step: 0.1, answer: null, explain: 'The rate moves slowly; most guesses near last month\'s value should be close.' },

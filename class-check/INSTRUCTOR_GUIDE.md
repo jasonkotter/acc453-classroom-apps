@@ -63,8 +63,10 @@ everyone answers again."
 
 **Guess the Release (Jan 21).** Students guess a number before the release is shown. The
 instructor screen has an **Actual value** box, and the reveal will not run until it is filled, so
-have the four actual values open in another tab. The prompts' release dates still need to be
-checked against the Jan 21 calendar before class.
+have the four actual values open in another tab. On Jan 21 the latest releases are the December
+2026 jobs report (out Jan 8), December CPI (Jan 13), and the third estimate of 2026 Q3 GDP
+(Dec 23); the Q4 advance estimate comes a week later, on Jan 28. These are the scheduled dates as
+of 2026-12-05 (BLS and BEA calendars); confirm them the week before.
 
 **Find the Accounting Error (Feb 2, Mar 18).** Each question shows a T-account with one wrong
 line; the reveal strikes it through and shows the corrected entries. Two mistakes to watch for
