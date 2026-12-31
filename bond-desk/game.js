@@ -152,7 +152,7 @@
     const card = `<div class="banner"><strong>Your required return</strong><span class="bigpay">${pctY(p.req)}</span><span class="note">Cash: $${CASH.toLocaleString()}. Cash you keep keeps its value. One note per person.</span></div>`;
     if (S.phase === 'open' && S.pending) return '<h2>Checking PVs…</h2>';
     if (S.phase === 'open' && S.step === 1) {
-      const got = me.moves['1'] ? `Received${m1.pv != null ? `: PV ${whole(m1.pv)}` : ''}${m1.predict != null ? `, prediction ${whole(m1.predict)}` : ''}. You can change it until the step ends.` : '';
+      const got = me.moves['1'] ? `Received${m1.pv != null ? `: PV ${whole(m1.pv)}` : ''}${m1.predict != null ? `, prediction ${whole(m1.predict)}` : ''}. ${m1.predict == null ? 'No price prediction yet. ' : ''}You can change it until the step ends.` : '';
       return `<h2>Step 1: what is the note worth to you?</h2>${card}${ui.table(['Year 1', 'Year 2', 'Year 3'], [['$50', '$50', '$1,050']])}${formula}
         <p class="note">Use your required return as y. A calculator is fine. Round to the nearest dollar.</p>
         <div class="row"><div class="field"><label for="pvInput">PV at ${pctY(p.req)} ($)</label><input id="pvInput" type="number" min="0" max="2000" step="1" inputmode="numeric" value="${m1.pv ?? ''}"></div>
@@ -177,7 +177,7 @@
   }
   function wireStudent(root, ctx) {
     const num = id => { const el = root.querySelector('#' + id); return el && el.value.trim() !== '' ? Math.round(Number(el.value)) : null; };
-    const s1 = root.querySelector('#s1Btn'); if (s1) s1.onclick = () => ctx.submit({ pv: num('pvInput'), predict: num('predInput') });
+    const s1 = root.querySelector('#s1Btn'); if (s1) s1.onclick = () => { const pv = num('pvInput'); if (pv == null) return ctx.say('Enter your PV first.'); ctx.submit({ pv, predict: num('predInput') }); };
     const b = root.querySelector('#bidBtn'); if (b) b.onclick = () => { const v = num('bidInput'); if (v == null) return ctx.say('Enter a bid, or tap No bid.'); ctx.submit({ bid: v }); };
     const nb = root.querySelector('#noBidBtn'); if (nb) nb.onclick = () => ctx.submit({ bid: null });
   }

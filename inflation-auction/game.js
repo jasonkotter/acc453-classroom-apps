@@ -78,6 +78,10 @@
     const done = S.history.filter(h => h.result && h.result.price != null);
     if (!done.length) return '';
     const p0 = done[0].result.price;
+    /* The game is played cold, before the quantity equation is taught: its letters wait for the debrief. */
+    if (S.phase !== 'debrief') return '<h3>Round comparison</h3>' + ui.table(
+      ['Round', 'Bids / bidders', 'Money in the room', 'Cans sold', 'Price', 'Total spending', 'Price vs round 1'],
+      done.map(h => { const r = h.result; return [`${h.roundNo}. ${esc(h.label)}`, `${r.nBids} / ${r.n}`, whole(r.M), r.sold, `<b>${money(r.price)}</b>`, whole(r.spend), p0 ? (r.price / p0).toFixed(2) + '×' : '—']; }));
     return `<h3>Round comparison: M × V = P × Y</h3>` + ui.table(
       ['Round', 'Bids / bidders', 'Money in the room (M)', 'Cans sold (Y)', 'Price (P)', 'Spending (P × Y)', 'Spent ÷ money (V)', 'Price vs round 1'],
       done.map(h => { const r = h.result; return [`${h.roundNo}. ${esc(h.label)}`, `${r.nBids} / ${r.n}`, whole(r.M), r.sold, `<b>${money(r.price)}</b>`, whole(r.spend), r.V != null ? r.V.toFixed(2) : '—', p0 ? (r.price / p0).toFixed(2) + '×' : '—']; })) +
@@ -94,18 +98,18 @@
   function renderProjector(S, ctx) {
     const s = A.clean(S.settings), head = `<div class="label">Round ${S.roundNo} · ${esc(S.label)}</div>`;
     if (S.phase === 'instructions')
-      return `${head}<h2>One can, many bidders: what will it sell for?</h2><div class="split"><div>${rules(s)}${ctx.joinLine()}</div><div>${comparison(S) || '<p class="sub">Results from each round will collect here for comparison.</p>'}</div></div>`;
+      return `${head}<h2>A few cans, many bidders: what will one sell for?</h2><div class="split"><div>${rules(s)}${ctx.joinLine()}</div><div>${comparison(S) || '<p class="sub">Results from each round will collect here for comparison.</p>'}</div></div>`;
     if (S.phase === 'open' || S.phase === 'closed')
       return `${head}<h2>${S.phase === 'open' ? 'Bidding is open' : 'Bidding is closed'}</h2>
-        ${ui.tiles([['Bids in', `${S.nMoved} of ${S.nPlayers}`, 'hi'], ['Cans for sale (Y)', S.pub.cans], ['Money in the room (M)', whole(S.pub.M)], ['Bidders', S.pub.n]])}
+        ${ui.tiles([['Bids in', `${S.nMoved} of ${S.nPlayers}`, 'hi'], ['Cans for sale', S.pub.cans], ['Money in the room', whole(S.pub.M)], ['Bidders', S.pub.n]])}
         <div class="banner ${S.phase === 'open' ? 'warn' : ''}"><strong style="font-size:1.3em">${S.phase === 'open' ? (s.predict ? 'Predict the price, then bid on your phone.' : 'Bid on your phone.') : 'Results in a moment.'}</strong>Bids are sealed. Every winner pays the highest losing bid.</div>
         ${ctx.joinLine()}${comparison(S)}`;
     const h = S.history.find(x => x.roundNo === S.roundNo); if (!h) return head + '<p>Waiting for results.</p>';
-    const r = h.result;
+    const r = h.result, sym = x => S.phase === 'debrief' ? ` (${x})` : '';
     const pred = r.pred ? `<p class="sub">The class predicted ${money(r.pred.median)} (median of ${r.pred.n}; the middle half said ${money(Math.round(r.pred.lo))} to ${money(Math.round(r.pred.hi))}); ${r.pred.close} came within 20%.</p>` : '';
     return `${head}<div class="split"><div>
         <div class="label">The market price</div><div class="lead">${r.price != null ? money(r.price) : 'No sale'}</div>${pred}
-        ${ui.tiles([['Cans sold (Y)', `${r.sold} of ${r.cans}`], ['Money in the room (M)', whole(r.M)], ['Spending (P × Y)', whole(r.spend)], ['Bids', `${r.nBids} of ${r.n}`]])}
+        ${ui.tiles([['Cans sold' + sym('Y'), `${r.sold} of ${r.cans}`], ['Money in the room' + sym('M'), whole(r.M)], ['Total spending' + sym('P × Y'), whole(r.spend)], ['Bids', `${r.nBids} of ${r.n}`]])}
         ${r.price != null && r.sold >= r.cans ? `<p class="sub"><b>Where the price came from:</b> it is the highest bid that did not win, ${money(r.price)}. The bidder who just missed out sets it, not the typical budget.</p>` : ''}
         <p class="note">Half the class started with ${money(r.cashMedian)} or less. Unspent cash, ${whole(r.M - r.spend)}, is now worth nothing.</p>
       </div><div><h3 style="margin-top:0">Every bid</h3>${histogram(r)}</div></div>${comparison(S)}`;

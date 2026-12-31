@@ -34,8 +34,9 @@ The 11 importers use 11 of them, so the peg breaks if 9 more holders convert.
 | 2 min | Join and rules | Read the opening script. |
 | 4 min | 1. Thin reserves (35% of pesos) | Nothing more. |
 | 3 min | 2. Thin reserves again (optional) | "Same central bank. A different set of you are importers." |
-| 3 min | 3. Thin reserves plus an IMF line (35% + 50%) | "The IMF has promised the central bank another 50% of all pesos in dollars if it needs them." |
+| 3 min | 3. Thin reserves plus an IMF line (35% + 65%) | "The IMF has promised the central bank another 65% of all pesos in dollars if it needs them. Together that's a dollar for every peso." |
 | 3 min | 4. Ample reserves (90%) | Optional; describe it if time is short. |
+| 3 min | Interest-rate defense (optional) | Choose thin reserves and set the holding premium to $20 under **Treatment settings**. "Same thin reserves, but now holding pays $120." |
 | 4 min | Debrief | |
 
 After each reveal the treatment menu moves to the next item in its own order (thin, ample, IMF),
@@ -43,6 +44,12 @@ so to replay thin reserves or to run the IMF round before ample, pick it in the 
 **Show next round**. Each round: **Open conversions**, end each window, then **Reveal**. If the peg breaks before the
 last window, the button changes to **End round: the peg has broken**. Give the first window about
 30 seconds and later ones about 15.
+
+The IMF line is large enough to cover every peso, so holding is the right choice whatever the others
+do. Real credit lines are rarely this large; say so. In the interest-rate defense, a holder gains $20
+if the peg holds and loses $40 if it breaks, so converting pays only if the chance of a break is
+above one in three (with the usual $2 premium it is about one in twenty). Ask what a rate that high
+would do to borrowers at home.
 
 ## Setup
 

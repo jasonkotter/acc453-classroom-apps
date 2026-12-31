@@ -30,9 +30,9 @@ its allowance) depends on more than the bank's own loans.
 
 **The dilemma.** With the class at 30% risky, a risky loan earns 7% after losses against 4.4% for
 a safe one, so each bank alone does better by lending more. If every bank lends 100% risky, the
-first year is the best of the game and every bank fails in year 4. The share that leaves the
-class with the most equity, if every bank chose it every year, is 20%. The reveal reports that
-benchmark next to the class's result.
+first year is the best of the game and every bank fails in year 4. The best steady
+share, if every bank chose it every year, is 20%. The reveal reports that benchmark next to the
+class's result.
 
 No answer repeats the bank's choices from last year (in year 1, 30% risky and a 3% loss forecast).
 
@@ -42,7 +42,7 @@ No answer repeats the bank's choices from last year (in year 1, 30% risky and a 
 |---|---|---|
 | 2 min | Join and rules | Read the opening script and leave the rule on the screen. |
 | 5 min | 1. Lending moves the economy | Nothing more. |
-| 4 min | 2. A recession arrives in year 3, or a regulator caps risky lending at 40% | Recession: say nothing; banks learn it when year 3 opens. Cap: "No bank may lend more than 40% risky." |
+| 4 min | 2. A recession arrives in year 3, or a regulator caps risky lending at 40% | Recession (choose Treatment 3): "Everyone knows a recession is coming in year 3. Who cuts back in years 1 and 2, and who waits?" Cap (Treatment 2): "No bank may lend more than 40% risky." |
 | 4 min | Debrief | |
 
 Each round: **Open year 1**, **End year 1; count losses** through **End the last year**, then
@@ -80,6 +80,8 @@ better debrief.
 - Look at the table of loss forecasts against charge-offs. Did the class's forecasts anticipate
   the bust? A real bank books its forecast as an allowance through a provision; what would CECL
   require it to cover?
+- (If the class beat the 20% benchmark.) The loans here last only a year, so banks could lend freely
+  and jump out before the losses came. Real loans last for years. What would have happened if yours did?
 - Whose behavior drove your bank's losses, yours or the class's? How would you tell from the four
   ratios alone?
 - Who gains and who loses from the cap?

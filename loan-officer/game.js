@@ -30,7 +30,7 @@
   const presets = [
     { id: 'cycle', label: 'Lending moves the economy', note: 'Four years. The class\'s risky lending sets the risky default rate by the published rule.', values: base },
     { id: 'cap', label: 'A regulator caps risky lending at 40%', note: 'The same economy and rule, but no bank may put more than 40% of its loans into risky borrowers.', values: Object.assign({}, base, { cap: 40 }) },
-    { id: 'recession', label: 'A recession arrives in year 3', note: 'As round 1, plus a recession in year 3 that adds 6 points to the risky default rate. Banks learn it when year 3 opens.', values: Object.assign({}, base, { recYear: 3 }) }
+    { id: 'recession', label: 'A recession arrives in year 3', note: 'As round 1, plus a recession in year 3 that adds 6 points to the risky default rate. Everyone knows it is coming: who cuts back in years 1 and 2, and who waits?', values: Object.assign({}, base, { recYear: 3 }) }
   ];
   const clean = v => { v = v || {}; const n = (x, d, lo, hi) => { x = Number(x); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
     return { years: Math.round(n(v.years, 4, 2, 5)), boom: n(v.boom, 4, 0, 8), refi: n(v.refi, 1, 0, 3), cap: Math.round(n(v.cap, 100, 10, 100)), recYear: Math.round(n(v.recYear, 0, 0, 6)), recSize: n(v.recSize, 6, 0, 15), eq0: n(v.eq0, 10, 4, 20) }; };
@@ -127,6 +127,7 @@
       <li>You run a bank: <b>$100 of one-year loans</b>, funded by $${DEP} of deposits at ${DEP_RATE}% and <b>$${s.eq0} of equity</b>. Each year you choose what share of your loans goes to <b>risky borrowers</b>${s.cap < 100 ? ` (the regulator caps it at <b>${s.cap}%</b>)` : ''}.</li>
       <li><b>Safe loans</b> pay ${SAFE_RATE}% and ${SAFE_DEF}% of them default. <b>Risky loans</b> pay ${RISKY_RATE}%; how many default depends on <b>everyone's</b> lending. A default loses ${LGD * 100}% of the loan.</li>
       <li><b>The rule:</b> risky default rate = ${BASE}%${s.boom ? ` <b>+ ${s.boom}</b> points for every 10 points that <b>last year's</b> class-average risky share was above ${NORM}%` : ''}${s.refi ? ` <b>− ${s.refi}</b> for every 10 points that <b>this year's</b> is above ${NORM}%` : ''} (never below 1%). Easy credit lets weak borrowers refinance now and default later.</li>
+      ${s.recYear ? `<li><b>A recession is coming in year ${s.recYear}.</b> It adds <b>${s.recSize}</b> points to that year's risky default rate.</li>` : ''}
       <li>Also make a <b>loss forecast</b>: the share of your loans you expect to charge off this year. It is only a forecast: it is not booked as an allowance, it does not change your losses or your equity, and it is compared with what you actually charge off. After the last year, every bank's loans <b>roll over once more</b> unchanged. Equity below zero: <b>your bank fails</b>.</li>
       <li class="note">The default rule is built for this game, with its one-year lag chosen to show a credit cycle; it is not an estimate of real default rates.</li></ul>`;
   }
@@ -156,7 +157,7 @@
     if (S.phase === 'open' || S.phase === 'closed') {
       const tiles = ui.tiles([['Year', S.phase === 'open' ? `${S.step} of ${s.years}` : 'done', 'hi'], ['Last year: class risky share', last ? p1(last.R) : '—'],
         ['Last year: risky default rate', last ? p1(last.D) : '—'], ['Banks failed', `${last ? last.failed : 0} of ${S.pub.n}`]]);
-      const rec = S.phase === 'open' && S.step === s.recYear ? `<div class="banner bad"><strong>A recession arrives this year</strong>It adds ${s.recSize} points to the risky default rate.</div>` : '';
+      const rec = S.phase === 'open' && S.step === s.recYear ? `<div class="banner bad"><strong>A recession arrives this year</strong>It adds ${s.recSize} points to the risky default rate.</div>` : S.phase === 'open' && S.step < s.recYear ? `<div class="banner warn"><strong>A recession is coming in year ${s.recYear}</strong>It will add ${s.recSize} points to the risky default rate.</div>` : '';
       return `${head}<h2>${S.phase === 'open' ? (S.pending ? 'Counting the year\'s losses…' : `Year ${S.step}: set your risky share and your loss forecast`) : 'Lending is over; the loans roll over once more'}</h2>${tiles}${rec}
         <div class="split"><div><div class="banner warn"><strong>${S.nMoved} of ${S.nPlayers} banks have decided</strong>No answer = last year's choices (year 1: ${Math.min(NORM, s.cap)}% risky, 3% loss forecast).</div>${ctx.joinLine()}</div><div>${chart(S, s)}</div></div>`;
     }
@@ -164,7 +165,7 @@
     const r = h.result, b = r.best;
     return `${head}<div class="split"><div><div class="lead">${r.failed} of ${r.n} banks failed</div>
       <p class="sub">The class put <b>${p1(r.meanR)}</b> of its loans into risky borrowers on average, and the risky default rate peaked at <b>${p1(r.peakD)}</b>.
-      If every bank had chosen <b>${b.R}%</b> every year, every bank would have ended with <b>${money(b.eq, 2)}</b>; the average bank here ended with <b>${money(r.meanEq, 2)}</b>.</p>
+      The best steady share was <b>${b.R}%</b>: had every bank lent that every year, each would have ended with <b>${money(b.eq, 2)}</b>; the average bank here ended with <b>${money(r.meanEq, 2)}</b>.</p>
       ${r.underReserved ? `<p class="note">In ${r.underReserved} year${r.underReserved > 1 ? 's' : ''} the average bank charged off more than half a point beyond its loss forecast.</p>` : ''}${comparison(S)}</div>
       <div>${chart(S, s)}${yearTable(path)}</div></div>`;
   }
@@ -188,19 +189,20 @@
       if (p.failed) return `<h2>✖ Your bank failed</h2><p class="sub">Its equity fell below zero in year ${p.failYear}.</p>${lastYear(p)}`;
       const mine = me.moves[String(S.step)], D = last ? last.D : BASE;
       return `<h2>Year ${S.step} of ${s.years}</h2>
-        ${S.step === s.recYear ? `<div class="banner bad"><strong>A recession arrives this year</strong>It adds ${s.recSize} points to the risky default rate.</div>` : ''}
+        ${S.step === s.recYear ? `<div class="banner bad"><strong>A recession arrives this year</strong>It adds ${s.recSize} points to the risky default rate.</div>` : S.step < s.recYear ? `<div class="banner warn"><strong>A recession is coming in year ${s.recYear}</strong>It will add ${s.recSize} points to the risky default rate.</div>` : ''}
         <div class="banner"><strong>Your equity</strong><span class="bigpay">${money(p.eq, 2)}</span>${last ? `Last year the class lent ${p1(last.R)} risky, and ${p1(last.D)} of risky loans defaulted.` : `Risky loans default at ${BASE}% when the class lends ${NORM}% risky two years running.`}</div>
         <p class="note">At a ${p1(D)} default rate a risky loan earns ${p1(riskyNet(D))} after losses; a safe one earns ${p1(safeNet)}. This year's rate depends on what the class does now and did last year.</p>
-        <div class="row"><div class="field"><label for="fRisky">Risky share of your loans (0–${s.cap}%)</label><input id="fRisky" type="number" min="0" max="${s.cap}" step="10" inputmode="numeric" value="${mine ? mine.risky : ''}"></div>
-        <div class="field"><label for="fAllow">Loss forecast: % of loans you expect to charge off</label><input id="fAllow" type="number" min="0" max="40" step="0.1" inputmode="decimal" value="${mine ? mine.allow : ''}"></div>
+        <div class="row"><div class="field" style="flex:1 1 220px"><label for="fRisky">Risky share (%), 0 to ${s.cap}</label><input id="fRisky" type="number" min="0" max="${s.cap}" step="10" inputmode="numeric" value="${mine ? mine.risky : ''}"></div>
+        <div class="field" style="flex:1 1 220px"><label for="fAllow">Loss forecast (%)</label><input id="fAllow" type="number" min="0" max="40" step="0.1" inputmode="decimal" value="${mine ? mine.allow : ''}"></div>
         <button class="btn primary" id="fSend">Submit</button></div>
+        <p class="note" style="margin:6px 0 0">Loss forecast: the share of all your loans you expect to charge off this year.</p>
         <p class="msg good" id="receipt">${mine ? `You are lending ${mine.risky}% risky and forecast ${mine.allow}% charge-offs. You can change it until the year ends.` : ''}</p>${lastYear(p)}`;
     }
     if (S.phase === 'closed') return `<h2>Lending is over</h2><p class="sub">Your loans roll over once more at ${p.r}% risky.</p>${lastYear(p)}`;
     const hist = p.hist || [], best = p.best;
     return `<h2>${p.failed ? `✖ Your bank failed in year ${p.failYear}` : '✔ Your bank survived'}</h2><div class="bigpay">${money(p.eq, 2)}</div>
-      <p class="sub">final equity (you started with ${money(s.eq0, 0)}).${best ? ` If every bank had lent ${best.R}% risky every year, each would have ended with ${money(best.eq, 2)}.` : ''}</p>
-      ${ui.table(['Year', 'Risky', 'Default rate', 'Forecast', 'Charge-offs', 'Equity'], hist.map(x => [yearName(x), x.r + '%', p1(x.D), p1(x.a), p1(x.nco), money(x.eq, 2)]))}`;
+      <p class="sub">final equity (you started with ${money(s.eq0, 0)}).${best ? ` The best steady share was ${best.R}%: had every bank lent that every year, each would have ended with ${money(best.eq, 2)}.` : ''}</p>
+      ${ui.table(['Year', 'Equity', 'Risky', 'Default rate', 'Forecast', 'Charge-offs'], hist.map(x => [yearName(x), money(x.eq, 2), x.r + '%', p1(x.D), p1(x.a), p1(x.nco)]))}`;
   }
   function wireStudent(root, ctx) {
     const b = root.querySelector('#fSend'); if (!b) return;
@@ -231,7 +233,7 @@
     const r = hh.result, s = clean(hh.settings), b = r.best;
     const extra = s.cap < 100 ? ` The cap held risky lending to ${s.cap}%. Who gained from it, who lost, and what does it leave out?` : s.recYear ? ` The recession hit in year ${s.recYear}. Which banks survived it, and what did they do in the years before?` : '';
     return {
-      explain: `The class lent ${p1(r.meanR)} of its loans to risky borrowers on average; the risky default rate peaked at ${p1(r.peakD)}, and ${r.failed} of ${r.n} banks failed. Had every bank lent ${b.R}% every year, each would have ended with ${money(b.eq, 2)}. Use the year table: which year's lending showed up in which year's defaults? Why did each bank lend more than was good for the class?${extra}`,
+      explain: `The class lent ${p1(r.meanR)} of its loans to risky borrowers on average; the risky default rate peaked at ${p1(r.peakD)}, and ${r.failed} of ${r.n} banks failed. The best steady share was ${b.R}%: had every bank lent that every year, each would have ended with ${money(b.eq, 2)}. Use the year table: which year's lending showed up in which year's defaults? Why did each bank lend more than was good for the class?${extra}`,
       transfer: 'Before 2008 many banks\' allowances were low while they made riskier mortgages, because recent charge-offs were low. Using the lag in this game, explain why a loss forecast based on recent losses, and an allowance built on it, can be smallest just before losses arrive. Who benefits when banks lend in a boom, and who pays later?',
       check: { q: 'A bank has $100 of loans: 70% safe loans that default at 1%, and 30% risky loans that default at 5%. It loses 60% of a defaulted loan. What are its net charge-offs, as a share of loans?',
         options: [['a', 'About 1.3%'], ['b', '2.2%'], ['c', '5%'], ['d', '3%']], answer: 'a',

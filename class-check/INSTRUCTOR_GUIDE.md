@@ -61,6 +61,9 @@ everyone answers again."
 
 ## Notes by set
 
+The sets are listed by class date, and the menu moves to the next one after each reveal. Check the
+Treatment menu before each set, since optional sets are in the list too.
+
 **Guess the Release (Jan 21).** Students guess a number before the release is shown. The
 instructor screen has an **Actual value** box, and the reveal will not run until it is filled, so
 have the four actual values open in another tab. On Jan 21 the latest releases are the December
@@ -84,8 +87,8 @@ previews the case's first vote; to keep that vote fresh, run it after the case's
 or skip it. If time is short, reveal questions 3 and 4 without the revote.
 
 **Retrieval (Jan 28, Feb 18, Mar 11; optional Apr 13).** Each set asks two fresh questions that
-mix chapters, about 5 minutes with the revote, in the class before an exam window opens (Group
-Exam 1, the midterm, and Group Exam 2). Take the minutes from another activity, not from the
+mix chapters, about 5 minutes with the revote, in the class before an exam window opens (Exams
+1, 2, and 3). Take the minutes from another activity, not from the
 project introduction or a core case: part of the crypto data discussion on Jan 28, part of Loan
 Officer on Feb 18 (keep BankFind, UBPR peers, and the project introduction), and one
 capital-ratio problem on Mar 11. After the first vote, have students write down how sure they
@@ -120,8 +123,10 @@ the direction of the price wrong are the ones to call on, because they are close
 years before a mystery date and give the probability of a recession within 12 months. The reveal
 names the date, says what happened, and reports the class's Brier score: the average of
 (probability − outcome)², where the outcome is 1 or 0. Zero is perfect, and always answering 50%
-scores 0.25, which makes a good benchmark to say aloud. Expect the 2019 and 2023 inversions to
-fool the room; that is the lesson about false alarms.
+scores 0.25, which makes a good benchmark to say aloud. June 2023 is the false alarm: the curve was
+inverted and no recession came. August 2019 scores as a hit, because a recession began in February
+2020, but the cause was a pandemic that no yield curve could see. Ask whether that forecast was good
+or lucky.
 
 **Be the FOMC (Mar 25).** Each question is a real meeting with the core PCE inflation and
 unemployment published by that date. Students, or teams sharing one phone, set the top of the

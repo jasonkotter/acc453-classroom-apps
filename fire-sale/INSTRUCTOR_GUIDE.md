@@ -34,12 +34,14 @@ rules and in what students chose.
 |---|---|---|
 | 2 min | Join and rules | Read the opening script. |
 | 4 min | 1. Sales move the price | Nothing more. |
-| 4 min | 2. Same banks, no price impact | "Same banks, same withdrawals. This time selling doesn't move the price." |
+| 4 min | 2. Same banks, no price impact (optional) | "Same banks, same withdrawals. This time selling doesn't move the price." |
 | 4 min | 3. Sales move the price; the central bank lends | "Selling moves the price again. But you can borrow from the central bank against your units at 70% of what they were worth before the crisis, for 2%." |
 | 4 min | Debrief | |
 
 Each round: **Open step 1**, **End step 1; sell and reprice**, **End step 2**, **End the last
-step**, then **Reveal**. Give each step about 30 seconds.
+step**, then **Reveal**. Give each step about 30 seconds. Round 1's reveal already reports how many
+banks would have failed with no price impact, so skip round 2 if time is short; to go straight to
+round 3, set Treatment to 3 before **Show next round**.
 
 ## Setup
 
@@ -78,7 +80,8 @@ fail.
 - A lower market value is not automatically a realized loss or a failure. Why did it become one
   here?
 - Why sell early when you expect others to sell?
-- What did lending at pre-crisis values change, and why is that Bagehot's rule?
+- What did lending at pre-crisis values change? (On March 9 or later, add: why is that Bagehot's
+  rule? On March 2 students have not seen it yet.)
 - Connect to First Republic (Mar 2) or the speed of runs (Mar 9). The model has one asset, a
   mechanical price rule, no interbank lending, and no capital rules; say so.
 

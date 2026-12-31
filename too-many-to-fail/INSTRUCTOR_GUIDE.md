@@ -44,7 +44,8 @@ than a crisis.
 | 3 min | 1. Bailouts are illegal | "A law forbids bailouts, and everyone believes it." Reveal. |
 | 5 min | 2. Regulators promise no bailouts, then decide afterward | "The law is gone. Three of you are now the regulators, and you've promised no bailouts. You'll decide after the banks choose." **Close bank choices** opens the regulators' vote; read the line on the projector aloud while they decide. Reveal. |
 | 3 min | Debrief (Begin debrief) | |
-| 5 min (optional) | 3. Same promise, with a capital charge | "Same promise, same regulators' rule. A bank that holds mortgage bonds must fund them with 15 of equity." |
+| 5 min (optional) | 3. If the regulators bailed out: the same promise again | Set Treatment back to 2. "New regulators. They promise again. Do you believe them?" |
+| 5 min (optional) | 3. If they kept the promise: a capital charge on mortgage bonds | "Same promise, same regulators' rule. A bank that holds mortgage bonds must fund them with 15 of equity." |
 
 ## Opening script
 
@@ -92,7 +93,7 @@ answers are not recorded, graded, or timed.
   plainest form." What does this game suggest about why a regulator might do one and
   then the other?
 - Transfer: what makes "no bailouts" credible? A law (round 1), a capital charge on the asset
-  everyone holds (round 3), a process for closing a big bank without a bailout, or debt that
+  everyone holds (Treatment 3), a process for closing a big bank without a bailout, or debt that
   converts to equity when a bank fails (bail-in, Mar 11's AT1 bonds). Which works on the choice
   before the fact, and which on the decision after it?
 

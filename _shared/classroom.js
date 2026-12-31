@@ -23,6 +23,8 @@
      sim?(state, rng) -> {submit: data} | {trade: tag} | null   (simulated students)
      exportRows?(h, data) -> [{...}] (one CSV row per student per round)
    Teaching supports (all optional):
+     earlyEnd?(S) -> text for the warning when the instructor ends the round with steps left
+       (default: "This ends the round after step 1 of 3. Later steps will not be played.").
      nonresponse: text saying what happens to a student who does not answer a step
        ("they keep all their deposits"). Shown to the instructor and in the warning when
        a step is ended with many unanswered.
@@ -143,7 +145,8 @@
                 <button class="btn primary" id="joinBtn">Join</button></div>
               <p class="msg bad" id="joinMsg" aria-live="polite"></p></div>
             <div id="netMsg" class="banner warn hidden" role="status"><strong>Reconnecting…</strong>This phone lost touch with the session. It keeps trying on its own. Answers you already sent are safe; anything sent while offline will show an error, so send it again once this message goes away.</div>
-            <div id="studentBody" aria-live="polite"></div></article>
+            <div id="studentBody" aria-live="polite"></div>
+            <p class="note hidden" id="sessLine">Session <b id="sessCode"></b>. Not today's code? <button class="linkbtn" id="leaveBtn">Join another session</button></p></article>
           <aside class="card"><h2>How it works</h2><div id="studentRules"><p class="sub">The rules for each round appear here once the instructor sets it up.</p></div></aside>
         </div></section>
         <section class="view" id="instructor">
@@ -153,14 +156,14 @@
             <p class="msg bad" id="hostMsg" aria-live="polite"></p></div>
           <div class="grid" id="hostPanel">
             <article class="card"><div class="label">Private instructor controls</div><h2>Run the round</h2>
+              <div class="banner"><strong id="instPhase">Lobby</strong><span id="instCounts"></span><span class="note" id="instNonresp" style="display:block"></span></div>
+              <div class="actions" id="flowBtns"></div>
+              <p class="msg bad" id="instMsg" aria-live="polite"></p>
               <p class="sub">Choose a treatment, show it to the class, open submissions, then reveal. Settings are copied into the round when you show it.</p>
               <div class="row"><div class="field"><label for="preset">Treatment</label><select id="preset"></select></div>
                 <div class="field"><label for="roundLabel">Label on the projector</label><input id="roundLabel" maxlength="80"></div></div>
               <p class="note" id="presetNote"></p>
-              <div class="settings" id="settingsBox"></div>
-              <div class="actions" id="flowBtns"></div>
-              <div class="banner"><strong id="instPhase">Lobby</strong><span id="instCounts"></span><span class="note" id="instNonresp" style="display:block"></span></div>
-              <p class="msg bad" id="instMsg" aria-live="polite"></p>
+              <details><summary>Treatment settings</summary><div class="settings" id="settingsBox"></div></details>
               <div class="actions"><button class="btn secondary hidden" id="bSims">Add 20 simulated students</button><button class="btn secondary hidden" id="bSimPause">Pause simulated students</button><button class="btn secondary" id="bExport">Export CSV</button><button class="btn danger" id="bReset">Reset</button></div>
             </article>
             <aside class="card"><h2>Session</h2><div class="joincode" id="instCode">—</div>
@@ -232,6 +235,7 @@
     $('preset').onchange = () => fillForm($('preset').value);
     if (presets[0]) fillForm(presets[0].id);
     for (const f of game.fields || []) $('f_' + f.id).addEventListener('input', () => { $('preset').value = 'custom'; $('presetNote').textContent = 'Custom settings. Edit the values below.'; });
+    let synced = false;    // on the first state after a page load, put the treatment menu on the current round
     let advancedFor = 0;   // after a reveal, move the treatment menu to the next preset once
 
     /* ---------- the instructor's buttons ---------- */
@@ -241,10 +245,10 @@
         run: () => h.host('setup', { label: $('roundLabel').value.trim() || 'Round', settings: game.buildSettings(readForm()) }) });
       list.push({ id: 'open', label: game.openLabel || 'Open submissions', enabled: ph === 'instructions' && S.nPlayers > 0, next: ph === 'instructions', run: h.open });
       if (S.pending) list.push({ id: 'finish', label: 'Finish publishing this step', enabled: true, next: true, run: h.finishStep });
-      else if (n > 1) list.push({ id: 'step', label: game.stepLabel ? game.stepLabel(S) : `End step ${S.step} of ${n}`, enabled: ph === 'open' && S.step < n, next: ph === 'open' && S.step < n, run: h.advance });
+      else if (n > 1 && ph === 'open' && S.step < n) list.push({ id: 'step', label: game.stepLabel ? game.stepLabel(S) : `End step ${S.step} of ${n}`, enabled: true, next: true, run: h.advance });
       list.push({ id: 'close', label: game.closeLabel ? game.closeLabel(S) : 'Close submissions', enabled: ph === 'open' && !S.pending, next: ph === 'open' && !S.pending && S.step >= n, run: () => h.host('close') });
       list.push({ id: 'reveal', label: 'Reveal results', enabled: ph === 'closed', next: ph === 'closed', run: h.reveal });
-      list.push({ id: 'debrief', label: 'Begin debrief', enabled: ph === 'revealed', secondary: true, run: () => h.host('debrief') });
+      list.push({ id: 'debrief', label: 'Begin debrief', enabled: ph === 'revealed', next: ph === 'revealed', secondary: true, run: () => h.host('debrief') });
       return game.controls ? game.controls(S, list, h) : list;
     }
     let btnList = [];
@@ -252,12 +256,27 @@
       const needHost = LIVE && !(host && host.code);
       $('hostGate').classList.toggle('hidden', !needHost); $('hostPanel').classList.toggle('hidden', needHost);
       if (needHost || !S) return;
+      if (!synced) {
+        synced = true;
+        const p = S.roundNo && presets.find(x => x.label === S.label);
+        if (p) {
+          $('preset').value = p.id; fillForm(p.id);
+          for (const f of game.fields || []) { const el = $('f_' + f.id), v = (S.settings || {})[f.id]; if (v === undefined || v === null) continue; if (f.type === 'checkbox') el.checked = !!v; else el.value = v; }
+        }
+      }
       if ((S.phase === 'revealed' || S.phase === 'debrief') && advancedFor !== S.roundNo) {
         advancedFor = S.roundNo;
         const i = presets.findIndex(p => p.id === $('preset').value);
         if (i >= 0 && i < presets.length - 1 && presets[i].label === S.label) { $('preset').value = presets[i + 1].id; fillForm(presets[i + 1].id); }
       }
       btnList = controls();
+      /* Ending the round while steps remain: draw it as the lesser choice and ask first. Not when
+         the game has removed the other ways on (Bank Run after the bank has closed). */
+      const end = btnList.find(b => b.id === 'close' && b.enabled), nSteps = game.steps ? game.steps(S.settings || {}) : 1;
+      if (end && S.step < nSteps && btnList.some(b => b.enabled && ['step', 'split', 'answer', 'nextq'].includes(b.id))) {
+        end.secondary = true;
+        end.early = game.earlyEnd ? game.earlyEnd(S) : `This ends the round after step ${S.step} of ${nSteps}. Later steps will not be played.`;
+      }
       $('flowBtns').innerHTML = btnList.map((b, i) => `<button class="btn ${b.secondary ? 'secondary' : 'primary'} ${b.next && b.enabled ? 'next' : ''}" data-i="${i}" ${b.enabled ? '' : 'disabled'}>${esc(b.label)}</button>`).join('');
       $('flowBtns').querySelectorAll('button').forEach(el => el.onclick = () => { const b = btnList[Number(el.dataset.i)]; if (confirmNonresponse(b)) hostAct(b.run); });
       $('instPhase').textContent = (S.roundNo ? `Round ${S.roundNo} · ${S.label} · ` : '') + ui.phaseNames[S.phase] + (S.phase === 'open' && game.steps && game.steps(S.settings || {}) > 1 ? ` · step ${S.step}` : '') + (S.pending ? ' · publishing…' : '');
@@ -279,11 +298,12 @@
       return inputSpec().role != null ? null : S.nPlayers;
     }
     function confirmNonresponse(b) {
+      const early = b.early ? b.early + '\n\n' : '', go = () => !early || confirm(early + 'End it anyway?');
       const ends = b.endsStep != null ? b.endsStep : ['step', 'close'].includes(b.id);
-      if (!ends || !S || S.phase !== 'open' || S.pending) return true;
-      const exp = expectedNow(); if (exp == null || exp <= 0) return true;
-      const missing = exp - S.nMoved; if (missing <= 0 || (S.nMoved > 0 && missing / exp < 0.15)) return true;
-      return confirm(`${S.nMoved} of ${exp} students have answered this step; ${missing} have not.` +
+      if (!ends || !S || S.phase !== 'open' || S.pending) return go();
+      const exp = expectedNow(); if (exp == null || exp <= 0) return go();
+      const missing = exp - S.nMoved; if (missing <= 0 || (S.nMoved > 0 && missing / exp < 0.15)) return go();
+      return confirm(early + `${S.nMoved} of ${exp} students have answered this step; ${missing} have not.` +
         (game.nonresponse ? `\n\nIf you go on, anyone who has not answered is treated this way: ${game.nonresponse}` : '\n\nIf you go on, they are recorded as no answer.') +
         '\n\nThose are defaults, not choices: say so when you discuss the results.\n\nGo on anyway?');
     }
@@ -313,7 +333,8 @@
     }
     /* Keep what a student is typing when the screen redraws. A receipt or error message is kept
        only while the screen shows the same round, phase, and step: a message about step 1 must not
-       sit under step 2's empty form. */
+       sit under step 2's empty form. A student's typed values follow the same rule, so a number
+       never sent in one step does not turn up in the next; the instructor's fields always stay. */
     function preserve(root, draw) {
       const vals = {}, act = document.activeElement, actId = act && root.contains(act) ? act.id : null;
       let sel = null; try { sel = actId ? [act.selectionStart, act.selectionEnd] : null; } catch { sel = null; }
@@ -321,25 +342,32 @@
       const screen = S ? `${S.roundNo}:${S.phase}:${S.step}` : '', sameScreen = root.dataset.screen === screen;
       const rc = root.querySelector('#receipt'), keepMsg = sameScreen && rc && rc.textContent.trim() ? [rc.textContent, rc.className] : null;
       draw(); root.dataset.screen = screen;
+      const keepTyped = sameScreen || root.id !== 'studentBody';
       const rc2 = root.querySelector('#receipt'); if (keepMsg && rc2 && !rc2.textContent.trim()) { rc2.textContent = keepMsg[0]; rc2.className = keepMsg[1]; }
-      for (const id in vals) { const el = root.querySelector('#' + CSS.escape(id)); if (el && el.dataset.keep !== 'no') { if (el.type === 'checkbox') el.checked = vals[id]; else el.value = vals[id]; } }
+      if (keepTyped) for (const id in vals) {
+        const el = root.querySelector('#' + CSS.escape(id)); if (!el || el.dataset.keep === 'no') continue;
+        if (el.type === 'checkbox') el.checked = vals[id];
+        else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === vals[id])) el.value = vals[id];   // a menu may have lost the old choice
+      }
       if (actId) { const el = root.querySelector('#' + CSS.escape(actId)); if (el) { el.focus(); try { if (sel) el.setSelectionRange(sel[0], sel[1]); } catch { } } }
     }
     function renderStudent() {
       const joined = !!(player && S && S.me);
       $('joinForm').classList.toggle('hidden', joined);
       $('codeField').classList.toggle('hidden', !LIVE || !!params.get('code'));
+      $('sessLine').classList.toggle('hidden', !LIVE || !code); $('sessCode').textContent = code;
+      document.body.classList.toggle('in-game', joined);
       if (!S) { $('studentBody').innerHTML = ''; return; }
       $('sLabel').textContent = S.roundNo ? `Round ${S.roundNo} · ${S.label}` : game.title;
       $('studentRules').innerHTML = S.settings && game.rules ? game.rules(S.settings, S) : '<p class="sub">The rules for each round appear here once the instructor sets it up.</p>';
       if (!joined) { $('studentBody').innerHTML = ''; return; }
       const me = S.me, inRound = S.roundNo > 0 && me.eligibleFrom <= S.roundNo && (S.phase === 'instructions' || !game.assign || !!me.priv[S.roundNo]);
       let html;
+      const deb = S.phase === 'debrief' ? debriefStudent() : '';   // first, so the questions are what the student sees
       if (S.phase === 'lobby') html = `<h2>You're in, ${esc(me.name)}</h2><p class="sub">Waiting for the instructor to set up the first round.</p>${game.showTag ? `<p class="note">Your trading tag</p><div class="tagbig">${esc(me.tag)}</div>` : ''}`;
-      else if (!inRound) html = `<h2>You're in, ${esc(me.name)}</h2><div class="banner warn"><strong>This round began before you joined.</strong>You play from the next round.</div>` +
-        (game.waitTask ? game.waitTask(S) : `<h3>While you wait</h3><ol class="rules"><li>Read <b>How it works</b> on this page.</li><li>Decide what you would choose this round, and what you expect the class result to be. Jot both down.</li><li>Watch the projector. When the results appear, check your prediction and be ready to explain any gap.</li></ol>`) +
-        (S.phase === 'debrief' ? debriefStudent() : '');
-      else html = game.renderStudent(S, me, ctxFor()) + (S.phase === 'debrief' ? debriefStudent() : '');
+      else if (!inRound) html = deb + `<h2>You're in, ${esc(me.name)}</h2><div class="banner warn"><strong>This round began before you joined.</strong>You play from the next round.</div>` +
+        (game.waitTask ? game.waitTask(S) : `<h3>While you wait</h3><ol class="rules"><li>Read <b>How it works</b> on this page.</li><li>Decide what you would choose this round, and what you expect the class result to be. Jot both down.</li><li>Watch the projector. When the results appear, check your prediction and be ready to explain any gap.</li></ol>`);
+      else html = deb + game.renderStudent(S, me, ctxFor());
       const root = $('studentBody');
       preserve(root, () => { root.innerHTML = html; });
       if (inRound && game.wireStudent && S.phase !== 'lobby') game.wireStudent(root, ctxFor());
@@ -360,12 +388,15 @@
     function debriefStudent() {
       const d = debriefFor(); if (!d) return '';
       const c = d.check, pick = c ? sessionStorage.getItem(XKEY()) : null, right = c && pick === c.answer;
-      const ans = c ? (c.options.find(o => o[0] === c.answer) || [])[1] : '';
+      /* The options are written with the right one first, so show them in an order fixed by the
+         question's text and letter them by position. */
+      const opts = c ? ui.shuffle(c.options, ui.rng(ui.hash(c.q))) : [], at = opts.findIndex(o => o[0] === (c && c.answer)), letter = i => String.fromCharCode(65 + i);
+      const ans = c ? (opts[at] || [])[1] : '';
       return `<div class="debrief"><div class="label">Debrief</div>
         ${d.explain ? `<p><b>Explain.</b> ${d.explain}</p>` : ''}${d.transfer ? `<p><b>Transfer.</b> ${d.transfer}</p>` : ''}
         ${c ? `<h3>Exit check, just for you</h3><p class="note" style="margin-top:-4px">Not recorded, not graded, not timed.</p><p style="font-weight:650">${c.q}</p>
-          <div style="display:grid;gap:8px">${c.options.map(o => `<button class="choice" data-xc="${esc(o[0])}" aria-pressed="${pick === o[0]}"><b style="display:inline;font-size:1rem">${esc(String(o[0]).toUpperCase())}.</b> <span style="display:inline;color:var(--ink)">${o[1]}</span></button>`).join('')}</div>
-          ${pick ? `<div class="banner ${right ? '' : 'bad'}" role="status"><strong>${right ? '✔ Right.' : `✖ Not quite. The answer is ${esc(String(c.answer).toUpperCase())}: ${ans}`}</strong>${c.why || ''}${c.trap ? `<span style="display:block;margin-top:6px"><b>A common mistake:</b> ${c.trap}</span>` : ''}</div>` : ''}` : ''}
+          <div style="display:grid;gap:8px">${opts.map((o, i) => `<button class="choice" data-xc="${esc(o[0])}" aria-pressed="${pick === o[0]}"><b style="display:inline;font-size:1rem">${letter(i)}.</b> <span style="display:inline;color:var(--ink)">${o[1]}</span></button>`).join('')}</div>
+          ${pick ? `<div class="banner ${right ? '' : 'bad'}" role="status"><strong>${right ? '✔ Right.' : `✖ Not quite. The answer is ${letter(at)}: ${ans}`}</strong>${c.why || ''}${c.trap ? `<span style="display:block;margin-top:6px"><b>A common mistake:</b> ${c.trap}</span>` : ''}</div>` : ''}` : ''}
         ${d.next ? `<p><b>Before the next round, predict.</b> ${d.next}</p>` : ''}</div>`;
     }
     function wireDebrief(root) {
@@ -406,7 +437,7 @@
         drawQR(); return;
       }
       const inner = game.renderProjector(S, ctxFor());
-      root.innerHTML = S.phase === 'debrief' ? debriefProjector() + compareNow() + inner : S.phase === 'instructions' ? inner + compareNow() : inner;
+      root.innerHTML = S.phase === 'debrief' ? debriefProjector() + inner + compareNow() : S.phase === 'instructions' ? compareNow() + inner : inner;
       if (game.wireProjector) game.wireProjector(root, ctxFor());
     }
     async function drawQR() {
@@ -421,6 +452,8 @@
     /* ---------- refresh loop ---------- */
     function render() {
       document.body.classList.toggle('proj', view === 'projector');
+      document.body.classList.toggle('host', view === 'instructor');
+      if (view !== 'student') document.body.classList.remove('in-game');
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === view));
       document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === view)));
       $('phaseText').textContent = (netDown ? 'Reconnecting… · ' : '') + (S ? ui.phaseNames[S.phase] : 'Not connected') + (LIVE ? '' : ' · Local demo');
@@ -495,6 +528,11 @@
       try { const p = await api.join(c, name); code = c; player = { code: c, id: p.id, secret: p.secret, tag: p.tag, name }; idStore.setItem(PKEY, JSON.stringify(player)); $('joinMsg').textContent = ''; subscribe(); await refresh(true); }
       catch (e) { $('joinMsg').textContent = e.message; }
     };
+    /* Out of an old session: forget this phone's player and drop ?code= from the address. */
+    $('leaveBtn').onclick = () => {
+      if (player && !confirm(`Leave session ${code} on this phone? You would come back to it as a new player.`)) return;
+      idStore.removeItem(PKEY); location.href = baseUrl;
+    };
     $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinBtn').click(); });
     $('createBtn').onclick = async () => {
       try { const r = await api.create($('hostKey').value, game.id); $('hostKey').value = ''; host = { code: r.code, hostSecret: r.hostSecret }; localStorage.setItem(HKEY, JSON.stringify(host)); code = r.code; subscribe(); await refresh(true); }
@@ -532,7 +570,7 @@
       refresh(true);
     };
     $('modeNote').textContent = LIVE ? 'Live session. Only display names are stored. Instructor controls work only from the browser that created the session.' : 'Local demo: names and choices stay in this browser. Open this page in more tabs to play several students, or add simulated students.';
-    $('footer').textContent = conn.error || (LIVE ? 'Only your display name is stored · the rules are in SPEC.md' : 'Local demonstration · nothing is sent to a server · the rules are in SPEC.md');
+    $('footer').textContent = conn.error || (LIVE ? 'Only your display name is stored' : 'Local demonstration · nothing is sent to a server');
 
     if (!LIVE) window.addEventListener('storage', e => { if (e.key === api.KEY) refresh(); });
     subscribe();

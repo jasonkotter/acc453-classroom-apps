@@ -69,7 +69,9 @@ decline across rounds is the clearest evidence.
 
 - Which cars stopped selling, and why? Who decided that they would not sell?
 - Buyers: how did you choose your offer in round 2? What did round 1 teach you?
-- What did inspection change, and who paid for it? Why were the owners of Peaches happy to pay?
+- What did inspection change, and who paid for it? Who gained from it, and was it worth $500 to the
+  seller? (Some sellers who paid will have ended up behind; ask one what would have happened without
+  the inspection.)
 - Where do inspection, warranties, or reputation do this job in real markets (CarFax, certified
   pre-owned, credit scores)?
 - How does a bank face the same problem with borrowers (06.3), and why is it better placed to

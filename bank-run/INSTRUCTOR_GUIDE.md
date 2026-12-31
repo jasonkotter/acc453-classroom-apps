@@ -38,7 +38,7 @@ Open the instructor screen on your laptop and the projector screen in a second w
 | 3 min | 6. Bad loans | "No insurance, no central bank. And some news: 30% of this bank's loans are never going to be repaid." |
 | 5 min | Debrief | Use the comparison table and the questions below. |
 
-**Show next round** replays the treatment you just ran unless you pick another one, and the replays are the point of the design. Students need a round or two of history before they have a reason to doubt each other. If time is short, drop round 6 and describe it during the debrief.
+After each reveal the menu moves to the next treatment. For rounds 2 and 3, set Treatment back to **The bank** before you press **Show next round**. The replays are the point of the design. Students need a round or two of history before they have a reason to doubt each other. If time is short, drop round 6 and describe it during the debrief.
 
 In each round, give the first window about 30 seconds (students are also guessing) and the later windows about 15 seconds each. The instructor screen shows how many guesses are in. If the bank runs out of money before the last window, the button changes to **End round**.
 

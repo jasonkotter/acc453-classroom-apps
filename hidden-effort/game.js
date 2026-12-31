@@ -172,9 +172,10 @@
       }
       if (lender) return who + `<p class="sub">You offered ${p.offered != null ? p.offered + '%' : 'no loan'}${p.monitored ? ' and are monitoring' : ''}. Your borrower is deciding.</p>`;
       if (p.rate == null) return who + '<div class="banner warn"><strong>Your lender offered no loan.</strong>Nothing to decide this round.</div>';
-      return who + `<h3>Your lender offers ${p.rate}%${p.monitored ? ' and is <b>monitoring you</b>' : ''}</h3><p class="sub">You repay ${m0(LOAN * (1 + p.rate / 100))} if the project succeeds. Your gain:</p>${payoffLines(s, p.rate, p.monitored)}
+      return who + `<h3>Your lender offers ${p.rate}%${p.monitored ? ' and is <b>monitoring you</b>' : ''}</h3><p class="sub">You repay ${m0(LOAN * (1 + p.rate / 100))} if the project succeeds.</p>
         <div class="choices">${['work', 'slack', 'decline'].map(c => `<button class="choice" data-c="${c}" aria-pressed="${!!mine && mine.choice === c}"><b>${c[0].toUpperCase() + c.slice(1)}</b></button>`).join('')}</div>
-        <p class="msg good" id="receipt">${mine ? `You chose to ${mine.choice}. Your lender will not see it.` : ''}</p>`;
+        <p class="msg good" id="receipt">${mine ? `You chose to ${mine.choice}. Your lender will not see it.` : ''}</p>
+        <h3>Your gain in each case</h3>${payoffLines(s, p.rate, p.monitored)}`;
     }
     if (S.phase === 'closed') return who + '<p class="sub">Waiting for the results.</p>';
     const what = p.choice === 'none' ? 'No loan was offered' : p.choice === 'decline' ? 'The loan was declined' : p.called ? 'Caught slacking: the loan was called back'

@@ -1,7 +1,7 @@
 # Instructor guide: Repair the Capital Ratio
 
-**Class:** Thursday, March 11, after 09.10 (capital regulation), the last class before Group Exam
-2. **Book:** Ch. 9 §§15–17. **Time:** about 10–12 minutes for one round, in place of selected
+**Class:** Thursday, March 11, after 09.10 (capital regulation), the last class before Exam
+3. **Book:** Ch. 9 §§15–17. **Time:** about 10–12 minutes for one round, in place of selected
 capital-ratio problems. If the AT1 case runs that day, keep only its short loss-waterfall
 contrast.
 
@@ -103,8 +103,11 @@ capital is a common mistake.
 
 - How did A reach 8.0% without a dollar of new equity? What did the leverage ratio see that RWA
   missed?
-- Why did C, with the largest dollar loss (1.60), keep the most equity (5.40)?
-- B and C both pass. What does the economy lose when banks repair by shrinking (40 of lending
+- C and D took the largest dollar loss (1.60). Why did C keep the most equity (5.40)?
+- After the loss B passes and C does not. Is shrinking the better repair? (B was repaired to 10% and
+  C only to 8.75%, so this is not a race between methods. Had C issued 4 instead of 3, it would also
+  have passed, at 8.2% and 6.5%, and kept twice the lending.)
+- Before the loss, B and C both passed. What does the economy lose when banks repair by shrinking (40 of lending
   gone), especially if many banks shrink at once? Who gives something up when banks repair by
   issuing equity?
 - Why do regulators watch a risk-based ratio and a leverage ratio together (§16)?

@@ -23,6 +23,11 @@ Every game gets these from the toolkit; each game supplies its own content in `g
   15% or more unanswered, asks for confirmation first. `game.expected(S)` says how many should
   answer (games with roles use it; Bank Run and Defend the Peg count only the first window's guess,
   since doing nothing is a real choice to hold there).
+- **Ending early.** While steps remain, the button that ends the round is drawn as the lesser choice
+  and always asks first (`game.earlyEnd(S)` for the wording). A game whose round really is over
+  removes the step button in `controls`, and then there is no extra question (Bank Run, Defend the Peg).
+- **Wrong session.** In a live session the phone shows its code and **Join another session**, which
+  forgets this phone's player and returns to the code box.
 - **Late joiners** see a short "While you wait" task (`game.waitTask` to override).
 - **Lost connection.** A student phone that cannot reach the session shows "Reconnecting…" and
   says that answers already sent are safe; a submit that fails on the network says to send again.
@@ -33,7 +38,9 @@ Every game gets these from the toolkit; each game supplies its own content in `g
 - **Debrief.** **Begin debrief** puts `game.debrief(S, h)` on the projector and phones: an
   *explain* prompt that quotes this round's numbers, a *transfer* question, and a one-question
   exit check on each phone that shows the reasoning and a common mistake after the student
-  answers. Exit-check answers stay on the phone (session storage): they are not sent, graded,
+  answers. On phones it comes before the round's results; on the projector the comparison card comes
+  last. Write the right option first if you like: the toolkit shows the options in a fixed shuffled
+  order and letters them by position. Exit-check answers stay on the phone (session storage): they are not sent, graded,
   timed, or named. Recording them would need a schema change (`cls_submit` accepts answers only
   while a round is open).
 - **`ui.brief(have, choose, next)`** draws the "You have / You choose / What happens next" card

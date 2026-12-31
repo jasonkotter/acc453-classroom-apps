@@ -16,9 +16,9 @@
     { id: 'stapleShare', label: 'Share of the class that holds it, and that wants it (%)', type: 'number', min: 10, max: 40, step: 5 }
   ];
   const presets = [
-    { id: 'barter', label: 'Barter', note: 'Goods for goods only. You may accept a good you do not want, if you think you can trade it on.', values: { nGoods: 8, minutes: 3, money: false } },
-    { id: 'staple', label: 'Barter: one good is wanted by many', note: 'Still no money: goods for goods only. New draw, and one change: a quarter of you hold the same good and a quarter want it. Nobody is told which good. Watch what people accept to trade on.', values: { nGoods: 8, minutes: 3, money: false, staple: 'salt', stapleShare: 25 } },
-    { id: 'money', label: 'Money', note: 'Same goods and wants, new random draw. Everyone also gets one token, and any good can be sold for a token or bought with one.', values: { nGoods: 8, minutes: 3, money: true } }
+    { id: 'barter', label: 'Barter', note: 'Goods for goods only. You may accept a good you do not want, if you think you can trade it on.', values: { nGoods: 8, minutes: 3, money: false, staple: '', stapleShare: 25 } },
+    { id: 'money', label: 'Money', note: 'Same goods and wants, new random draw. Everyone also gets one token, and any good can be sold for a token or bought with one.', values: { nGoods: 8, minutes: 3, money: true, staple: '', stapleShare: 25 } },
+    { id: 'staple', label: 'Barter: one good is wanted by many', note: 'Still no money: goods for goods only. New draw, and one change: a quarter of you hold the same good and a quarter want it. Nobody is told which good. Watch what people accept to trade on.', values: { nGoods: 8, minutes: 3, money: false, staple: 'salt', stapleShare: 25 } }
   ];
   const clean = v => { const nGoods = Math.max(3, Math.min(10, Math.round(Number(v.nGoods) || 8))), ids = GOODS.slice(0, nGoods).map(g => g[0]);
     return { nGoods, minutes: Math.max(1, Math.min(15, Number(v.minutes) || 3)), money: !!v.money, staple: ids.includes(v.staple) ? v.staple : '', stapleShare: Math.max(10, Math.min(40, Math.round(Number(v.stapleShare) || 25))) }; };

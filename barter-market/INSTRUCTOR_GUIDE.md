@@ -18,7 +18,7 @@ About 15 minutes.
 |---|---|
 | 3 min | Join. Read the opening script. |
 | 4 min | **Barter.** Show round → Open trading. Students stand up, walk, and trade. Close trading when the timer reaches 0:00. Reveal. |
-| 4 min (optional) | **One good wanted by many.** Before Money, select the preset "Barter: one good is wanted by many." Read the extra line of the script. Open, close at 0:00, reveal; point at the bar chart of goods held only to trade on. |
+| 4 min (optional) | **One good wanted by many.** Before Money, select the preset "Barter: one good is wanted by many." Read the extra line of the script. Open, close at 0:00, reveal; point at the bar chart of goods held only to trade on. Then set Treatment to **Money**. |
 | 4 min | **Money.** Show next round (already selected) → Open trading → close at 0:00 → Reveal. |
 | 4 min | Debrief with the comparison on the screen (Begin debrief shows the questions). |
 

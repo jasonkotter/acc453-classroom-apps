@@ -262,7 +262,7 @@ window.CLASS_CHECK_SETS = [
   }
   ,{
     id: 'retrieval-1-4', title: 'Retrieval: Ch. 1–4', revote: true,
-    note: 'Jan 28, before Group Exam 1, in place of part of the crypto data discussion. Two mixed questions, about 5 minutes with revotes. After the first vote, students write on paper how sure they were (sure, think so, guessing). The transfer question runs on Feb 2.',
+    note: 'Jan 28, before Exam 1, in place of part of the crypto data discussion. Two mixed questions, about 5 minutes with revotes. After the first vote, students write on paper how sure they were (sure, think so, guessing). The transfer question runs on Feb 2.',
     questions: [
       {
         prompt: 'Over one year, M2 grows 2%, real GDP grows 3%, and the price level rises 5%. Interest rates rise sharply. What happened to the velocity of M2?',
@@ -295,19 +295,19 @@ window.CLASS_CHECK_SETS = [
       {
         prompt: 'Interest rates fall to near zero, and people leave more of their savings in bank accounts. Over a year, M2 grows 10%, velocity falls 7%, and real GDP grows 2%. About how much inflation does the quantity equation imply?',
         options: [
-          { id: 'a', text: 'About 1%', why: 'Right: 10% − 7% − 2% = 1%.' },
-          { id: 'b', text: 'About 8%', why: 'That leaves out velocity, which fell 7%.' },
-          { id: 'c', text: 'About 10%', why: 'Money growth sets inflation only if velocity and real output stand still.' },
-          { id: 'd', text: 'About 15%', why: 'Velocity fell, so it subtracts: people spent each dollar less often.' }
+          { id: 'a', text: 'About 15%', why: 'Velocity fell, so it subtracts: people spent each dollar less often.' },
+          { id: 'b', text: 'About 10%', why: 'Money growth sets inflation only if velocity and real output stand still.' },
+          { id: 'c', text: 'About 8%', why: 'That leaves out velocity, which fell 7%.' },
+          { id: 'd', text: 'About 1%', why: 'Right: 10% − 7% − 2% = 1%.' }
         ],
-        answer: 'a',
+        answer: 'd',
         explain: 'Inflation ≈ money growth + velocity growth − real growth = 10% − 7% − 2% = 1%. From 2009 to 2019 the pattern was similar: fast money growth, falling velocity, low inflation.'
       }
     ]
   }
   ,{
     id: 'retrieval-5-7', title: 'Retrieval: Ch. 5–7', revote: true,
-    note: 'Feb 18, before the midterm, in place of part of Loan Officer; keep BankFind, UBPR peers, and the project introduction. Two mixed questions, about 5 minutes with revotes. After the first vote, students write on paper how sure they were. The transfer question runs on Feb 23.',
+    note: 'Feb 18, before Exam 2, in place of part of Loan Officer; keep BankFind, UBPR peers, and the project introduction. Two mixed questions, about 5 minutes with revotes. After the first vote, students write on paper how sure they were. The transfer question runs on Feb 23.',
     questions: [
       {
         prompt: 'Bank A lends Dana $300,000 by crediting her checking account. HomeFund, a nonbank lender funded by investors, lends Eli $300,000 from its own account at Bank B. <b>Which loan raises the money supply?</b>',
@@ -340,40 +340,40 @@ window.CLASS_CHECK_SETS = [
       {
         prompt: 'Acme, a manufacturer, sells a $1 million Treasury bond it owned to Bank A. Bank A pays by crediting Acme\'s checking account. <b>What happens to the money supply?</b>',
         options: [
-          { id: 'a', text: 'It rises $1 million', why: 'Right: Acme swapped a bond, which is not money, for a deposit, which is.' },
-          { id: 'b', text: 'It does not change: the bank swapped one asset for another', why: 'Bank A\'s deposits rose too. Acme\'s bond became money.' },
-          { id: 'c', text: 'It falls $1 million: the bank spent money on the bond', why: 'Bank A paid with a new deposit; no existing money left anyone\'s account.' },
+          { id: 'a', text: 'It does not change: the bank swapped one asset for another', why: 'Bank A\'s deposits rose too. Acme\'s bond became money.' },
+          { id: 'b', text: 'It falls $1 million: the bank spent money on the bond', why: 'Bank A paid with a new deposit; no existing money left anyone\'s account.' },
+          { id: 'c', text: 'It rises $1 million', why: 'Right: Acme swapped a bond, which is not money, for a deposit, which is.' },
           { id: 'd', text: 'It rises $1 million times the money multiplier', why: 'No new reserves entered the banking system. The new deposit is the whole change.' }
         ],
-        answer: 'a',
+        answer: 'c',
         explain: 'Bank A: securities +$1 million, deposits +$1 million. Like a loan, a bank\'s purchase from a nonbank creates a deposit, and deposits are money.'
       }
     ]
   }
   ,{
     id: 'retrieval-8-9', title: 'Retrieval: Ch. 8–9', revote: true,
-    note: 'Mar 11, before Group Exam 2, in place of one capital-ratio problem. Two mixed questions, about 5 minutes with revotes. After the first vote, students write on paper how sure they were. The transfer question runs on Mar 16.',
+    note: 'Mar 11, before Exam 3, in place of one capital-ratio problem. Two mixed questions, about 5 minutes with revotes. After the first vote, students write on paper how sure they were. The transfer question runs on Mar 16.',
     questions: [
       {
         prompt: 'Bank C bought $100M of 10-year Treasuries at par (2% annual coupon) with deposits and classified them as held to maturity. Yields on such bonds rise to 4%. <b>Which is right?</b>',
         options: [
-          { id: 'a', text: 'Worth about $84M; reported equity does not show the loss', why: 'Right: HTM bonds stay at amortized cost; the loss sits in the notes.' },
-          { id: 'b', text: 'No loss: Treasuries have no default risk and pay $100M at maturity', why: 'No default risk, but rate risk: a buyer today pays only about $84M for a 2% coupon.' },
-          { id: 'c', text: 'Worth about $98M: yields rose 2 points, so prices fell about 2%', why: 'Ten years of payments are all discounted at 4%, so a long bond falls far more.' },
-          { id: 'd', text: 'Reported equity falls about $16M: the bonds are marked to market', why: 'That is available for sale. HTM bonds are not marked to market unless the bank sells.' }
+          { id: 'a', text: 'No loss: Treasuries have no default risk and pay $100M at maturity', why: 'No default risk, but rate risk: a buyer today pays only about $84M for a 2% coupon.' },
+          { id: 'b', text: 'Worth about $98M: yields rose 2 points, so prices fell about 2%', why: 'Ten years of payments are all discounted at 4%, so a long bond falls far more.' },
+          { id: 'c', text: 'Reported equity falls about $16M: the bonds are marked to market', why: 'That is available for sale. HTM bonds are not marked to market unless the bank sells.' },
+          { id: 'd', text: 'Worth about $84M; reported equity does not show the loss', why: 'Right: HTM bonds stay at amortized cost; the loss sits in the notes.' }
         ],
-        answer: 'a',
+        answer: 'd',
         explain: 'At 4%, $2M a year for ten years plus $100M at the end is worth about $83.8M. HTM keeps the loss out of reported equity, but a sale to meet withdrawals makes it real.'
       },
       {
         prompt: 'With full deposit insurance, a depositor who holds is repaid whatever others do, so runs on solvent banks stop. <b>What new problem does it create, and what is the usual answer?</b>',
         options: [
-          { id: 'a', text: 'Moral hazard: owners take more risk; capital rules put more of their money at stake', why: 'Right: owners keep the gains while the insurer bears losses beyond their equity.' },
-          { id: 'b', text: 'Adverse selection: risky depositors seek insured banks; banks screen depositors', why: 'The hidden behavior is the bank\'s, after the insurance is in place, not the depositors\' type.' },
+          { id: 'a', text: 'Adverse selection: risky depositors seek insured banks; banks screen depositors', why: 'The hidden behavior is the bank\'s, after the insurance is in place, not the depositors\' type.' },
+          { id: 'b', text: 'Moral hazard: owners take more risk; capital rules put more of their money at stake', why: 'Right: owners keep the gains while the insurer bears losses beyond their equity.' },
           { id: 'c', text: 'Inflation: the insurer must print money to pay depositors', why: 'Insurance that stops runs rarely pays; the cost is in how insured banks behave.' },
           { id: 'd', text: 'None: a run that never starts costs the insurer nothing', why: 'True of runs, but insured owners can take risks their depositors no longer police.' }
         ],
-        answer: 'a',
+        answer: 'b',
         explain: 'Insurance changes the bank\'s behavior after the contract: moral hazard. Capital rules make owners lose first, so they have a reason to avoid reckless risk.'
       }
     ]
@@ -385,12 +385,12 @@ window.CLASS_CHECK_SETS = [
       {
         prompt: 'A dollar stablecoin redeems coins for $1 each, first come, first served. It holds $1 of safe assets per coin, but 10% of them sit in a bank that just failed, and that money will probably come back in a few weeks. <b>What should you expect?</b>',
         options: [
-          { id: 'a', text: 'A run: early redeemers get $1, and late ones may wait or get less', why: 'Right: each holder\'s best move depends on what the others do.' },
-          { id: 'b', text: 'No run: each coin is still backed by 90 cents of safe assets', why: 'Early redeemers still get $1. The shortfall lands on whoever comes last, which is the reason to come early.' },
-          { id: 'c', text: 'No run: runs happen only at banks', why: 'A run needs only claims paid on demand, first come, first served, against assets that cannot all be paid out at once.' },
+          { id: 'a', text: 'No run: each coin is still backed by 90 cents of safe assets', why: 'Early redeemers still get $1. The shortfall lands on whoever comes last, which is the reason to come early.' },
+          { id: 'b', text: 'No run: runs happen only at banks', why: 'A run needs only claims paid on demand, first come, first served, against assets that cannot all be paid out at once.' },
+          { id: 'c', text: 'A run: early redeemers get $1, and late ones may wait or get less', why: 'Right: each holder\'s best move depends on what the others do.' },
           { id: 'd', text: 'No run: the coins are insured like bank deposits', why: 'Stablecoins are not insured deposits.' }
         ],
-        answer: 'a',
+        answer: 'c',
         explain: 'It is the bank-run game: if others hold, holding is fine; if others redeem, redeeming first pays. In March 2023 a stablecoin with backing stuck at SVB briefly traded near 88 cents.'
       }
     ]
@@ -402,23 +402,23 @@ window.CLASS_CHECK_SETS = [
       {
         prompt: 'The Fed holds its policy rate at 4.0% for a year. Over that year, expected inflation rises from 2.0% to 3.5%. <b>What happened to the stance of monetary policy?</b>',
         options: [
-          { id: 'a', text: 'It eased: the real rate fell from 2.0% to 0.5%', why: 'Right: a fixed nominal rate with rising expected inflation means a lower real rate.' },
-          { id: 'b', text: 'Nothing: the Fed did not move its rate', why: 'Borrowers and lenders care about the real rate, which fell 1.5 points.' },
+          { id: 'a', text: 'Nothing: the Fed did not move its rate', why: 'Borrowers and lenders care about the real rate, which fell 1.5 points.' },
+          { id: 'b', text: 'It eased: the real rate fell from 2.0% to 0.5%', why: 'Right: a fixed nominal rate with rising expected inflation means a lower real rate.' },
           { id: 'c', text: 'It tightened: the real rate rose from 6.0% to 7.5%', why: 'The real rate subtracts expected inflation: 4.0% − 3.5% = 0.5%.' },
           { id: 'd', text: 'It tightened: higher inflation makes a 4% loan harder to repay', why: 'Higher inflation makes fixed-dollar debt easier to repay in real terms.' }
         ],
-        answer: 'a',
+        answer: 'b',
         explain: 'Real rate ≈ nominal rate − expected inflation: 4.0 − 2.0 = 2.0% before, 4.0 − 3.5 = 0.5% after. To hold policy steady, the Fed would have had to raise its rate point for point.'
       },
       {
         prompt: 'Country P pegs its peso to the dollar and holds $20 billion of dollar reserves. Investors who doubt the peg want to swap $30 billion of pesos for dollars at the pegged rate. <b>Which is right?</b>',
         options: [
-          { id: 'a', text: 'It can create pesos but not dollars, so this is a run on its dollar reserves', why: 'Right: each sale draws down reserves and invites the next.' },
-          { id: 'b', text: 'It can create the extra $10 billion; central banks create money', why: 'Each central bank creates its own currency. Only the Fed creates dollars.' },
-          { id: 'c', text: 'Cutting its interest rate will support the peg', why: 'A lower peso rate makes pesos less attractive and speeds the outflow.' },
-          { id: 'd', text: 'Nothing happens: under a peg the exchange rate cannot change', why: 'A peg is a promise to buy pesos at a fixed price, and it breaks when the dollars run out.' }
+          { id: 'a', text: 'It can create the extra $10 billion; central banks create money', why: 'Each central bank creates its own currency. Only the Fed creates dollars.' },
+          { id: 'b', text: 'Cutting its interest rate will support the peg', why: 'A lower peso rate makes pesos less attractive and speeds the outflow.' },
+          { id: 'c', text: 'Nothing happens: under a peg the exchange rate cannot change', why: 'A peg is a promise to buy pesos at a fixed price, and it breaks when the dollars run out.' },
+          { id: 'd', text: 'It can create pesos but not dollars, so this is a run on its dollar reserves', why: 'Right: each sale draws down reserves and invites the next.' }
         ],
-        answer: 'a',
+        answer: 'd',
         explain: 'The central bank can create pesos but not the dollars it promised, so a speculative attack is the bank-run game of Ch. 9 played against a central bank.'
       }
     ]
@@ -430,34 +430,34 @@ window.CLASS_CHECK_SETS = [
       {
         prompt: 'Both economies have 5% inflation. <b>D:</b> unemployment fell from 4.0% to 3.2%, wages are up 6%, services inflation is 4.8%. <b>S:</b> energy prices jumped 40% after a shipping disruption, unemployment rose from 4.0% to 4.6%, services inflation is 2.3%. <b>Which describes them?</b>',
         options: [
-          { id: 'a', text: 'D: too much demand. S: a supply shock', why: 'Right: in D inflation and output rose together; in S output fell.' },
-          { id: 'b', text: 'D: a supply shock. S: too much demand', why: 'Reversed: falling unemployment and rising wages, as in D, mean demand.' },
-          { id: 'c', text: 'Both too much demand: 5% inflation in each', why: 'One inflation number cannot tell them apart; unemployment moved in opposite directions.' },
+          { id: 'a', text: 'D: a supply shock. S: too much demand', why: 'Reversed: falling unemployment and rising wages, as in D, mean demand.' },
+          { id: 'b', text: 'Both too much demand: 5% inflation in each', why: 'One inflation number cannot tell them apart; unemployment moved in opposite directions.' },
+          { id: 'c', text: 'D: too much demand. S: a supply shock', why: 'Right: in D inflation and output rose together; in S output fell.' },
           { id: 'd', text: 'Both supply shocks: prices outran wages', why: 'In D wages rose 6%, faster than prices, in a tight labor market.' }
         ],
-        answer: 'a',
+        answer: 'c',
         explain: 'Demand moves inflation and output the same way; a supply shock moves them in opposite directions (Ch. 12 §10).'
       },
       {
         prompt: 'Economy S raises its policy rate sharply to bring inflation down fast. <b>In the AD–AS model, what happens?</b>',
         options: [
-          { id: 'a', text: 'Inflation falls, and output falls further', why: 'Right: a higher rate lowers demand. Against a supply shock that buys lower inflation with a deeper slump.' },
-          { id: 'b', text: 'Inflation falls, and output recovers', why: 'That is the demand-shock case, where the two goals point the same way.' },
+          { id: 'a', text: 'Inflation falls, and output recovers', why: 'That is the demand-shock case, where the two goals point the same way.' },
+          { id: 'b', text: 'Inflation falls, and output falls further', why: 'Right: a higher rate lowers demand. Against a supply shock that buys lower inflation with a deeper slump.' },
           { id: 'c', text: 'Nothing: rate increases work only on demand inflation', why: 'They work through demand in both cases. The difference is what they cost in output.' },
           { id: 'd', text: 'Energy prices return to where they were', why: 'The rate cannot reopen the shipping route. The cost shock stays.' }
         ],
-        answer: 'a',
+        answer: 'b',
         explain: 'No rate fixes both problems after a supply shock: tighten and output falls further, ease and inflation rises further. That is why supply shocks are harder than demand shocks.'
       },
       {
         prompt: 'Economy S\'s central bank wants to look through the energy shock. <b>Which evidence over the next few months best tells it whether the shock is spreading?</b>',
         options: [
-          { id: 'a', text: 'Services inflation, wage growth, and expected inflation', why: 'Right: a temporary shock fades on its own only if it does not spread into these.' },
-          { id: 'b', text: 'Next month\'s headline inflation', why: 'Headline inflation is mostly energy right now. It shows the shock, not whether it is spreading.' },
-          { id: 'c', text: 'The price of energy', why: 'That tells you how big the shock is. Spreading means other prices and wages following it.' },
-          { id: 'd', text: 'The unemployment rate alone', why: 'Unemployment is already rising because of the shock. It cannot show whether inflation is spreading.' }
+          { id: 'a', text: 'Next month\'s headline inflation', why: 'Headline inflation is mostly energy right now. It shows the shock, not whether it is spreading.' },
+          { id: 'b', text: 'The price of energy', why: 'That tells you how big the shock is. Spreading means other prices and wages following it.' },
+          { id: 'c', text: 'The unemployment rate alone', why: 'Unemployment is already rising because of the shock. It cannot show whether inflation is spreading.' },
+          { id: 'd', text: 'Services inflation, wage growth, and expected inflation', why: 'Right: a temporary shock fades on its own only if it does not spread into these.' }
         ],
-        answer: 'a',
+        answer: 'd',
         explain: 'Looking through is a bet that expectations hold. Core and services inflation, wages, and expectations are where a one-time price jump would turn into lasting inflation.'
       },
       {
@@ -474,12 +474,12 @@ window.CLASS_CHECK_SETS = [
       {
         prompt: 'S looks through the shock and holds at 4.0%. Three months later, services inflation has risen to 4% and people now expect 4.5% inflation next year. <b>What changed?</b>',
         options: [
-          { id: 'a', text: 'It is spreading; holding at 4.0% now eases policy', why: 'Right: the real rate fell from about 1.5% to about −⁠0.5% with no move.' },
-          { id: 'b', text: 'Nothing: energy caused it, so keep looking through', why: 'Looking through assumed the shock would not spread into services and expectations. It has.' },
+          { id: 'a', text: 'Nothing: energy caused it, so keep looking through', why: 'Looking through assumed the shock would not spread into services and expectations. It has.' },
+          { id: 'b', text: 'It is spreading; holding at 4.0% now eases policy', why: 'Right: the real rate fell from about 1.5% to about −⁠0.5% with no move.' },
           { id: 'c', text: 'The shock is over: energy prices stopped rising', why: 'Energy has stopped, but services prices and expectations are rising on their own.' },
           { id: 'd', text: 'Hike now and inflation is back to 2% this quarter', why: 'Rate changes take a year or more to reach inflation.' }
         ],
-        answer: 'a',
+        answer: 'b',
         explain: 'This is the trigger the hold depended on. In the 1970s real rates fell, and each energy shock left inflation higher.'
       }
     ]
@@ -491,12 +491,12 @@ window.CLASS_CHECK_SETS = [
       {
         prompt: 'A bank has RWA of 80 and three layers of capital: CET1 4, AT1 2, Tier 2 2. Supplied floors: 4.5% CET1, 6% Tier 1, 8% total. A loss of 1.5 hits, and RWA falls to 78.5. <b>Which layer absorbed the loss, and which ratio still passes?</b>',
         options: [
-          { id: 'a', text: 'CET1 absorbed it; only the total-capital ratio still passes', why: 'Right: CET1 is 3.2% and Tier 1 5.7%, both below their floors; total capital is 8.3%.' },
-          { id: 'b', text: 'Tier 2 absorbed it, since it is the last layer counted', why: 'Common equity takes losses first. Tier 2 absorbed nothing here.' },
-          { id: 'c', text: 'The loss was split evenly across the three layers', why: 'The layers are ranked, and common equity takes losses first.' },
+          { id: 'a', text: 'Tier 2 absorbed it, since it is the last layer counted', why: 'Common equity takes losses first. Tier 2 absorbed nothing here.' },
+          { id: 'b', text: 'The loss was split evenly across the three layers', why: 'The layers are ranked, and common equity takes losses first.' },
+          { id: 'c', text: 'CET1 absorbed it; only the total-capital ratio still passes', why: 'Right: CET1 is 3.2% and Tier 1 5.7%, both below their floors; total capital is 8.3%.' },
           { id: 'd', text: 'CET1 absorbed it, so all three ratios fail', why: 'Tier 2 still counts toward total capital: (2.5 + 2 + 2) ÷ 78.5 = 8.3%.' }
         ],
-        answer: 'a',
+        answer: 'c',
         explain: 'CET1: 4 −⁠ 1.5 = 2.5, or 3.2% of 78.5. Tier 1 adds AT1: 4.5, or 5.7%. Total adds Tier 2: 6.5, or 8.3%. Tier 2 counts toward the total but absorbed nothing.'
       }
     ]

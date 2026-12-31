@@ -28,15 +28,15 @@ comes from the whole class's lending.
 **Why it is a dilemma.** With the class at 30% risky, a risky loan earns 7% after losses against
 4.4% for a safe one, so each bank alone does better by lending more. If every bank lends 100%
 risky, year 1 is the best year of the game (1% default rate) and every bank fails in year 4.
-The share that leaves the class with the most equity, if every bank chose it every year, is
+The best steady share, if every bank chose it every year, is
 20% ($26.92 each). The reveal reports that benchmark.
 
 ## Treatments
 
 1. **Lending moves the economy** (the rule above).
 2. **A regulator caps risky lending at 40%** (same rule).
-3. **A recession arrives in year 3** (+6 points on the risky default rate, announced when year 3
-   opens).
+3. **A recession arrives in year 3** (+6 points on the risky default rate, announced before
+   year 1).
 
 Settings also allow other caps, effects, years, and starting equity.
 

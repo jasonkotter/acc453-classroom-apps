@@ -120,10 +120,10 @@
     const s = clean(S.settings), mine = me.moves['1'];
     if (S.phase === 'instructions') return `<h2>Get ready</h2>${ui.brief(s.mode === 'investor' ? '$100,000 to invest.' : 'a bank: $100 of deposits and $10 of equity, so $110 to invest.', `${s.mode === 'investor' ? 'a prediction of how each bond\'s price moves if rates rise, then ' : ''}how much to put in cash, the 2-year bond, and the 10-year bond.`, s.mode === 'investor' ? `rates move ${s.size} point${s.size === 1 ? '' : 's'}, up or down, and your bonds are repriced at once.` : `rates either hold or rise ${s.size} points; if they rise, ${s.withdraw}% of deposits leave and you may have to sell bonds.`)}${TIMELINE}`;
     if (S.phase === 'open') {
-      const v = k => mine ? mine[k] : { cash: 34, short: 33, long: 33 }[k];
-      const sel = (id, cur) => `<select id="${id}">${BUCKETS.map(b => `<option value="${b[0]}" ${cur === b[0] ? 'selected' : ''}>${b[1]}</option>`).join('')}</select>`;
+      const v = k => mine ? mine[k] : '';
+      const sel = (id, cur) => `<select id="${id}"><option value="" ${cur ? '' : 'selected'}>Choose…</option>${BUCKETS.map(b => `<option value="${b[0]}" ${cur === b[0] ? 'selected' : ''}>${b[1]}</option>`).join('')}</select>`;
       return `<h2>${s.mode === 'investor' ? 'Your $100,000' : 'Your bank\'s $110'}</h2>
-        ${s.mode === 'investor' ? `<h3>If rates rise ${s.size} point, how does each price move?</h3><div class="row"><div class="field"><label for="bP2">2-year bond</label>${sel('bP2', mine && mine.p2 || 'flat')}</div><div class="field"><label for="bP10">10-year bond</label>${sel('bP10', mine && mine.p10 || 'flat')}</div></div><h3>Split it (percent)</h3>` : '<h3>Split it (percent of $110)</h3>'}
+        ${s.mode === 'investor' ? `<h3>If rates rise ${s.size} point, how does each price move?</h3><div class="row"><div class="field"><label for="bP2">2-year bond</label>${sel('bP2', mine && mine.p2 || '')}</div><div class="field"><label for="bP10">10-year bond</label>${sel('bP10', mine && mine.p10 || '')}</div></div><h3>Split it (percent)</h3>` : '<h3>Split it (percent of $110)</h3>'}
         <div class="row"><div class="field"><label for="bCash">Cash</label><input id="bCash" type="number" min="0" max="100" value="${v('cash')}"></div><div class="field"><label for="bShort">2-year</label><input id="bShort" type="number" min="0" max="100" value="${v('short')}"></div><div class="field"><label for="bLong">10-year</label><input id="bLong" type="number" min="0" max="100" value="${v('long')}"></div></div>
         <div class="actions"><button class="btn primary" id="bSend">Submit</button></div><p class="msg good" id="receipt">${mine ? `In: ${mine.cash}% cash, ${mine.short}% 2-year, ${mine.long}% 10-year. You can change it until the round closes.` : ''}</p>`;
     }
@@ -138,6 +138,7 @@
     const b = root.querySelector('#bSend'); if (!b) return;
     b.onclick = () => {
       const n = id => Math.round(Number(root.querySelector(id).value) || 0), d = { cash: n('#bCash'), short: n('#bShort'), long: n('#bLong') };
+      if (root.querySelector('#bP2') && !(root.querySelector('#bP2').value && root.querySelector('#bP10').value)) return ctx.say('Choose both predictions first.');
       if (d.cash + d.short + d.long !== 100) return ctx.say(`Your shares add to ${d.cash + d.short + d.long}%, not 100%.`);
       if (root.querySelector('#bP2')) { d.p2 = root.querySelector('#bP2').value; d.p10 = root.querySelector('#bP10').value; }
       ctx.submit(d);

@@ -21,7 +21,7 @@ exchange rate. Runs on the shared toolkit.
 
 1. **Thin reserves** (35%): the peg survives only if few beyond the importers run.
 2. **Ample reserves** (90%): no plausible run breaks it.
-3. **Thin reserves plus an IMF line** (35% + 50%): the backstop, as in Bank Run's lender of last resort.
+3. **Thin reserves plus an IMF line** (35% + 65%, a dollar for every peso): the backstop, as in Bank Run's lender of last resort.
 
 Demo (40 simulated holders): the three presets held (8–9 conversions, mostly importers); a custom
 round at 15% reserves broke in window 1, every holder ran, and the $600 of reserves went out at $15

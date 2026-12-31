@@ -147,7 +147,7 @@
   }
   function splitBar(r) {
     const k = r.n, pm = k ? r.m / k : 0;
-    return `<div class="tm-split" role="img" aria-label="${r.l} in local loans, ${r.m} in mortgage bonds"><div class="tm-local" style="width:${(1 - pm) * 100}%">${r.l ? `Local ${r.l}` : ''}</div><div class="tm-mbs" style="width:${pm * 100}%">${r.m ? `Mortgage ${r.m}` : ''}</div></div>`;
+    return `<div class="tm-split" role="img" aria-label="${r.l} in local loans, ${r.m} in mortgage bonds"><div class="tm-local" style="width:${(1 - pm) * 100}%">${pm <= 0.8 && r.l ? `Local ${r.l}` : ''}</div><div class="tm-mbs" style="width:${pm * 100}%">${pm >= 0.2 && r.m ? `Mortgage ${r.m}` : ''}</div></div>`;
   }
   function renderProjector(S, ctx) {
     const s = clean(S.settings), head = `<div class="label">Round ${S.roundNo} · ${esc(S.label)}</div>`;
@@ -177,8 +177,9 @@
         <div class="field"><label for="tmShare">Your prediction: what share of banks will pick mortgage bonds (%)?</label><input id="tmShare" type="number" min="0" max="100" step="1" inputmode="numeric" value="${m1.share ?? ''}"></div>
         <div class="actions"><button class="btn primary" id="tmSendShare">Send prediction</button></div><p class="msg good" id="receipt">${m1.share != null ? `Received: ${m1.share}%.` : ''}</p>${cur(m1)}`;
       const got = m1.choice || m1.bail || m1.share != null ? `Received${m1.choice ? `: ${NAME[m1.choice].toLowerCase()}` : ''}${m1.bail ? `; bailout ${m1.bail}` : ''}${m1.share != null ? `; ${m1.share}% in mortgage bonds` : ''}. You can change any of it until answers close.` : '';
-      return `<h2>You own a bank</h2>${bankTable()}<p class="note">${regime(s)}</p>${assets(s)}
-        <div class="choices">${['local', 'mbs'].map(c => `<button class="choice" data-tc="${c}" aria-pressed="${m1.choice === c}"><b>${NAME[c]}</b><span>${c === 'local' ? '127 or 87, your own luck' : '125 or 85, everyone\'s luck'}</span></button>`).join('')}</div>
+      return `<h2>You own a bank</h2>${bankTable()}<p class="note">${regime(s)}</p>
+        <div class="choices">${['local', 'mbs'].map(c => `<button class="choice" data-tc="${c}" aria-pressed="${m1.choice === c}"><b>${NAME[c]}</b><span>${c === 'local' ? '127 or 87, your own luck; 107 on average' : '125 or 85, everyone\'s luck; 105 on average'}</span></button>`).join('')}</div>
+        <details><summary>When does each asset fail?</summary>${assets(s)}</details>
         ${s.mode === 'law' ? '' : `<h3>If the economy turns bad and many banks fail, will the regulators bail them out?</h3><div class="choices">${[['yes', 'Yes, they will'], ['no', 'No, they will keep their promise']].map(([k, t]) => `<button class="chip" data-tb="${k}" aria-pressed="${m1.bail === k}">${t}</button>`).join('')}</div>`}
         <div class="field"><label for="tmShare">Your prediction: what share of banks will pick mortgage bonds (%)?</label><input id="tmShare" type="number" min="0" max="100" step="1" inputmode="numeric" value="${m1.share ?? ''}"></div>
         <div class="actions"><button class="btn primary" id="tmSendShare">Send prediction</button></div>

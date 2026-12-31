@@ -58,6 +58,9 @@ Each round: **Open window 1**, **End window 1** (in round 2 the button reads **E
 the total**), **Close pledges**, **Reveal**. Round 1 uses the *Private pledges* preset and round 2
 *Morgan in the library*. Give each window about a minute.
 
+Between the windows in round 2, read the gap off the screen: "Nobody leaves until we have it." A low
+first total may be banks waiting to see the number, not refusing to pledge.
+
 ## Setup
 
 Create the session, open the projector screen on the classroom display, and wait for the joined

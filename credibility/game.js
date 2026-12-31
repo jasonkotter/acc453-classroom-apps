@@ -115,8 +115,8 @@
   function comparison(S) {
     const done = S.history.filter(h => h.result && h.result.years);
     if (!done.length) return '';
-    return '<h3>Round comparison</h3>' + ui.table(['Round', 'Regime', 'Average inflation', 'Average unemployment', 'Inflation − announced', 'Team score'],
-      done.map(h => { const r = h.result; return [`${h.roundNo}. ${esc(h.label)}`, modeName(r.mode), `<b>${f1(r.avgPi)}</b>`, f1(r.avgU), (r.gap >= 0 ? '+' : '') + r.gap.toFixed(1), r.teamLoss.toFixed(1)]; }));
+    return '<h3>Round comparison</h3>' + ui.table(['Round', 'Regime', 'Average inflation', 'Average unemployment', 'Inflation − announced'],
+      done.map(h => { const r = h.result; return [`${h.roundNo}. ${esc(h.label)}`, modeName(r.mode), `<b>${f1(r.avgPi)}</b>`, f1(r.avgU), (r.gap >= 0 ? '+' : '') + r.gap.toFixed(1)]; }));
   }
   function renderProjector(S, ctx) {
     const s = clean(S.settings), head = `<div class="label">Round ${S.roundNo} · ${esc(S.label)}</div>`;

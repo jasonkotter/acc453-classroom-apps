@@ -62,6 +62,9 @@ failed in round 2, and all 23 would have looked solvent at cost. Expect a large 
 to reach for the 10-year in round 2, because it pays more if rates hold; that is the useful
 mistake.
 
+**If few banks fail,** ask what the safe banks gave up when rates held ($10.80 against $12.45 for a
+bank with everything in the 10-year), and what their owners would say after five quiet years.
+
 ## Debrief questions
 
 **On screen.** **Begin debrief** puts three things on the projector and on every phone: an *explain* prompt that quotes this round's numbers, a *transfer* question, and a private exit check (one question on the phone; the reasoning and a common mistake appear after the student answers). Give pairs about two minutes for the first two, then a minute for the exit check. Exit-check answers are not recorded, graded, or timed. When you show the next round, the projector also lists what changed from the last round and what stayed fixed, and asks for a prediction before anyone plays. The questions below go deeper.

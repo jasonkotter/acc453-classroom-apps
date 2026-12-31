@@ -142,15 +142,15 @@
   }
   function renderStudent(S, me) {
     const s = clean(S.settings), p = me.priv[S.roundNo] || {}, m1 = me.moves['1'] || {}, m2 = me.moves['2'];
-    if (S.phase === 'instructions') return `<h2>Get ready</h2>${ui.brief('a bank: large or small, with free cash and a loss if Commonwealth Trust fails. You see it when the round opens.', 'how much of your free cash to pledge to the rescue pool. In window 2 you may raise your pledge.', `if pledges reach T, every bank lends the same share of its pledge and is repaid; lending costs ${s.costCents}¢ per dollar lent. If they fall short, every pledge is refunded and Commonwealth fails.`)}${example(s)}`;
-    const card = `<div class="banner"><strong>${p.role === 'large' ? '🏦 Large bank' : '🏠 Small bank'}</strong><span class="bigpay">Free cash ${p.cash}</span><span class="note">You lose <b>${p.loss}</b> if Commonwealth fails. The pool needs T = <b>${n1(S.pub.T)}</b>.</span></div>`;
+    if (S.phase === 'instructions') return `<h2>Get ready</h2>${ui.brief('a bank: large or small, with free cash and a loss if Commonwealth Trust fails. You see it when the round opens.', 'how much of your free cash to pledge to the rescue pool. In window 2 you may raise your pledge.', `if pledges reach the target, every bank lends the same share of its pledge and is repaid; lending costs ${s.costCents}¢ per dollar lent. If they fall short, every pledge is refunded and Commonwealth fails.`)}${example(s)}`;
+    const card = `<div class="banner"><strong>${p.role === 'large' ? '🏦 Large bank' : '🏠 Small bank'}</strong><span class="bigpay">Free cash ${p.cash}</span><span class="note">You lose <b>${p.loss}</b> if Commonwealth fails. The pool needs <b>${n1(S.pub.T)}</b>.</span></div>`;
     if (S.phase === 'open' && S.pending) return '<h2>Counting window 1…</h2>';
     if (S.phase === 'open') {
       const w2 = S.step === 2, cur = w2 ? (m2 && m2.pledge != null ? m2.pledge : p.pledged || 0) : m1.pledge;
-      const info = w2 ? (S.pub.w1 != null ? `<div class="banner ${S.pub.w1 >= S.pub.T ? '' : 'warn'}"><strong>Pledged after window 1: ${n1(S.pub.w1)} of ${n1(S.pub.T)}</strong>${S.pub.w1 >= S.pub.T ? 'The pool has reached T.' : `Gap: ${n1(S.pub.T - S.pub.w1)}.`}</div>` : '<p class="sub">No one sees a total this round.</p>') : '';
+      const info = w2 ? (S.pub.w1 != null ? `<div class="banner ${S.pub.w1 >= S.pub.T ? '' : 'warn'}"><strong>Pledged after window 1: ${n1(S.pub.w1)} of ${n1(S.pub.T)}</strong>${S.pub.w1 >= S.pub.T ? 'The pool has reached its target.' : `Gap: ${n1(S.pub.T - S.pub.w1)}.`}</div>` : '<p class="sub">No one sees a total this round.</p>') : '';
       const got = w2 ? (m2 ? `Your pledge is now <b>${m2.pledge ?? p.pledged}</b>.` : `Your pledge stands at <b>${p.pledged || 0}</b> unless you raise it.`) : me.moves['1'] ? `Received: pledge ${m1.pledge ?? 0}${m1.predict != null ? `, prediction ${m1.predict}%` : ''}. You can change it until the window ends.` : '';
       return `<h2>Window ${S.step} of 2</h2>${card}${info}
-        ${!w2 ? `<div class="field" style="margin:10px 0"><label for="predInput">Your prediction: total pledges will reach what % of T?</label><input id="predInput" type="number" min="0" max="300" step="5" inputmode="numeric" value="${m1.predict ?? ''}"></div>` : ''}
+        ${!w2 ? `<div class="field" style="margin:10px 0"><label for="predInput">Your prediction: what % of the target will be pledged?</label><input id="predInput" type="number" min="0" max="300" step="5" inputmode="numeric" value="${m1.predict ?? ''}"></div>` : ''}
         <div class="field"><label for="pledgeInput">${w2 ? `Your pledge (at least ${p.pledged || 0}, at most ${p.cash})` : `Your pledge (0 to ${p.cash})`}</label><input id="pledgeInput" type="number" min="${w2 ? p.pledged || 0 : 0}" max="${p.cash}" step="1" inputmode="numeric" value="${cur ?? ''}"></div>
         <div class="actions"><button class="btn primary" id="pBtn">Send pledge</button>${!w2 ? '<button class="btn secondary" id="zeroBtn">Pledge nothing</button>' : ''}</div>
         <p class="msg good" id="receipt">${got}</p>`;
@@ -160,7 +160,7 @@
     const r = h.result;
     return `<h2>${r.ok ? 'Commonwealth was saved' : 'Commonwealth failed'}</h2><div class="bigpay">Points lost: ${n2(p.lost)}</div>
       <p class="sub">${r.ok ? `You pledged ${p.pledge} and lent ${n2(p.lent)} (${pct(r.frac)} of your pledge), at ${s.costCents}¢ a dollar.` : `Pledges reached ${n1(r.P)} of ${n1(r.T)}, so yours (${p.pledge}) was refunded, and you took your loss of ${p.loss}.`}</p>
-      ${ui.table(['', ''], [['Total pledged', `${n1(r.P)} of ${n1(r.T)}`], ['Your role', p.role === 'large' ? 'Large bank' : 'Small bank'], ['Your pledge', p.pledge], ...(m1.predict != null ? [['Your prediction', m1.predict + '% of T']] : [])])}`;
+      ${ui.table(['', ''], [['Total pledged', `${n1(r.P)} of ${n1(r.T)}`], ['Your role', p.role === 'large' ? 'Large bank' : 'Small bank'], ['Your pledge', p.pledge], ...(m1.predict != null ? [['Your prediction', m1.predict + '% of the target']] : [])])}`;
   }
   function wireStudent(root, ctx) {
     const num = id => { const el = root.querySelector('#' + id); return el && el.value.trim() !== '' ? Math.round(Number(el.value)) : null; };

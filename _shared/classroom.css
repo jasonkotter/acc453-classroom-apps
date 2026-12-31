@@ -92,6 +92,13 @@ details summary{cursor:pointer;font-weight:750;font-size:.88rem;color:var(--teal
 .taccount h4{margin:0 0 8px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--ink);padding-bottom:6px}
 .taccount p{margin:4px 0;display:flex;justify-content:space-between;gap:12px}
 .taccount p span:last-child{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* the instructor's screen starts with the controls; a student who has joined gets a short header */
+body.host .hero{display:none}
+body.in-game .hero{display:flex;align-items:center;margin:0 0 10px}
+body.in-game .hero .eyebrow,body.in-game .hero p{display:none}
+body.in-game .hero h1{font-size:1.2rem;letter-spacing:-.02em;margin:0}
+body.in-game .pill{margin-top:0}
+.linkbtn{border:0;background:none;padding:8px 2px;color:var(--teal-dark);font-weight:750;text-decoration:underline}
 /* projector mode: one screen, large type, no navigation */
 body.proj .top,body.proj .hero,body.proj .tabs,body.proj .footer{display:none}
 body.proj .taccount>div{padding:8px 12px}body.proj .taccount p{margin:2px 0}

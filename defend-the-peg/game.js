@@ -21,7 +21,7 @@
   const presets = [
     { id: 'thin', label: 'Thin reserves', note: 'Reserves cover 35% of pesos; 20% of holders are importers who must convert. The peg survives only if few others run.', values: { reservePct: 35, imfPct: 0, devalue: 40, premium: 2, needPct: 20, windows: 3 } },
     { id: 'ample', label: 'Ample reserves', note: 'The same economy with reserves covering 90% of pesos.', values: { reservePct: 90, imfPct: 0, devalue: 40, premium: 2, needPct: 20, windows: 3 } },
-    { id: 'imf', label: 'Thin reserves plus an IMF line', note: 'Thin reserves again, with an IMF credit line worth 50% of pesos behind them.', values: { reservePct: 35, imfPct: 50, devalue: 40, premium: 2, needPct: 20, windows: 3 } }
+    { id: 'imf', label: 'Thin reserves plus an IMF line', note: 'Thin reserves again, with an IMF credit line worth 65% of pesos behind them: together, enough dollars for every peso.', values: { reservePct: 35, imfPct: 65, devalue: 40, premium: 2, needPct: 20, windows: 3 } }
   ];
   const clean = v => { v = v || {}; const n = (x, d, lo, hi) => { x = Number(x); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
     return { reservePct: n(v.reservePct, 35, 0, 100), imfPct: n(v.imfPct, 0, 0, 100), devalue: n(v.devalue, 40, 0, 90), premium: n(v.premium, 2, 0, 20), needPct: n(v.needPct, 20, 0, 100), windows: Math.round(n(v.windows, 3, 1, 5)) }; };
@@ -192,7 +192,7 @@
     fields, presets, buildSettings, steps, rules, assign, afterStep, resolve, controls, renderProjector, renderStudent: (S, me, ctx) => { lastS = S; return renderStudent(S, me, ctx); }, wireStudent, renderInstructor, sim, exportRows,
     debrief, nonresponse: 'no guess is recorded, and the holder keeps their pesos (doing nothing counts as holding, so a hold may be a choice or a default).',
     expected: S => S.step === 1 ? S.nPlayers : null,
-    compare: { metric: 'the number who convert without having to', note: 'A different random group are importers each round, and everyone has seen the last round. Ample reserves (90%) and thin reserves plus the IMF (35% + 50% = 85%) are not quite the same amount of protection.' },
+    compare: { metric: 'the number who convert without having to', note: 'A different random group are importers each round, and everyone has seen the last round. Ample reserves cover 90% of pesos; thin reserves plus the IMF line (35% + 65%) cover all of them.' },
     stepLabel: S => S.step < steps(S.settings) ? `End window ${S.step} of ${steps(S.settings)}` : 'End the last window', closeLabel: S => S.step < steps(S.settings) ? 'End the round now' : 'End the last window', openLabel: 'Open conversions', model: { resolvePeg } };
   window.CLASSROOM_GAME = game;
   if (!window.CLASSROOM_NO_START) window.Classroom.start(game);

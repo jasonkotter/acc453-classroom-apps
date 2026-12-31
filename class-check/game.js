@@ -6,7 +6,12 @@
 (function () {
   'use strict';
   const ui = window.Classroom.ui, { esc } = ui;
-  const SETS = window.CLASS_CHECK_SETS || [];
+  /* In class-date order, because the treatment menu moves to the next set after each reveal.
+     A set missing from the list goes last. */
+  const ORDER = ['guess-release', 'retrieval-1-4', 'retrieval-1-4-transfer', 'accounting-loans', 'loss-ledger', 'retrieval-5-7', 'retrieval-5-7-transfer',
+    'curve-shifts', 'capital-layers', 'retrieval-8-9', 'retrieval-8-9-transfer', 'recession-call', 'accounting-fed', 'be-the-fomc', 'shock-hearing', 'who-wins', 'retrieval-synthesis'];
+  const rank = s => { const i = ORDER.indexOf(s.id); return i < 0 ? ORDER.length : i; };
+  const SETS = (window.CLASS_CHECK_SETS || []).slice().sort((a, b) => rank(a) - rank(b));
   const findSet = id => SETS.find(s => s.id === id);
   const KIND = ['vote', 'revote', 'review'];
   const at = step => ({ q: Math.floor((step - 1) / 3), k: KIND[(step - 1) % 3] });
@@ -70,7 +75,7 @@
     const { q, k } = at(S.step), s = S.settings, Q = s.questions[q], last = q === s.questions.length - 1;
     const srcA = ((findSet(s.set) || {}).questions[q] || {}).answer, needActual = Q.type !== 'choice' && !Number.isFinite(srcA) && typeof srcA !== 'boolean';
     const readActual = () => {
-      if (!needActual) return true; const v = Number((document.getElementById('ccActual') || {}).value); if (!Number.isFinite(v) || document.getElementById('ccActual').value === '') { document.getElementById('instMsg').textContent = 'Enter the actual value first.'; return false; } pendingActual = v;
+      if (!needActual) return true; const v = Number((document.getElementById('ccActual') || {}).value); if (!Number.isFinite(v) || document.getElementById('ccActual').value === '') { document.getElementById('instMsg').textContent = 'Enter the actual value first.'; const box = document.getElementById('ccActual'); if (box) { box.scrollIntoView({ block: 'center' }); box.focus(); } return false; } pendingActual = v;
       const b = (document.getElementById('ccBench') || {}).value, src = ((document.getElementById('ccSource') || {}).value || '').trim();
       pendingInfo = { bench: b !== '' && b != null && Number.isFinite(Number(b)) ? Number(b) : null, source: src.slice(0, 160) };
       return true; };
@@ -78,13 +83,19 @@
     const own = [];
     if (k === 'vote') {
       if (s.revote) own.push({ id: 'split', label: 'Show the split; revote', enabled: true, next: true, endsStep: true, run: h.advance });
-      own.push({ id: 'answer', label: 'Reveal the answer' + (s.revote ? ' now' : ''), enabled: true, next: !s.revote, secondary: s.revote, endsStep: true, run: async () => { if (!readActual()) return; await h.advance(); if (needActual) pendingActual = Number(document.getElementById('ccActual').value); await h.advance(); } });
+      own.push({ id: 'answer', label: 'Reveal the answer' + (s.revote ? ' now' : ''), enabled: true, next: !s.revote, secondary: s.revote, endsStep: true, run: async () => { if (!readActual()) return; await h.advance(); await h.advance(); } });
     } else if (k === 'revote') own.push({ id: 'answer', label: 'Reveal the answer', enabled: true, next: true, endsStep: true, run: async () => { if (readActual()) await h.advance(); } });
     else if (!last) own.push({ id: 'nextq', label: `Next question (${q + 2} of ${s.questions.length})`, enabled: true, next: true, run: h.advance });
     return own.concat(keep);
   }
 
+  function earlyEnd(S) {
+    const { q, k } = at(S.step), left = S.settings.questions.length - q - (k === 'review' ? 1 : 0);
+    return `${left} question${left === 1 ? '' : 's'} left in this set.`;
+  }
+
   /* ---------- drawing a question ---------- */
+  const places = Q => Q.step === 0.25 ? 2 : 1;   // policy rates move in quarter points
   function taccounts(show, key, q) {
     if (!show) return '';
     const wrong = key && q.type === 'choice' ? key.answer : null;
@@ -121,11 +132,13 @@
     const nb = 12, w = (hi - lo) / nb || 1, bins = Array.from({ length: nb }, (_, i) => ({ lo: lo + i * w, n: 0 }));
     for (const v of vals) bins[Math.min(nb - 1, Math.floor((v - lo) / w))].n++;
     const ai = key && Number.isFinite(key.answer) ? Math.min(nb - 1, Math.floor((key.answer - lo) / w)) : -1;
-    const fmt = x => ui.num(x, Math.abs(hi - lo) < 10 ? 1 : 0) + (Q.unit === '%' ? '%' : '');
-    const has = key && Number.isFinite(key.answer), miss = x => fmt(Math.abs(x - key.answer));
+    const fmt = x => ui.num(x, Q.step === 0.25 ? 2 : Math.abs(hi - lo) < 10 ? 1 : 0) + (Q.unit === '%' ? '%' : '');
+    /* The tiles show what was typed (a 4.1% jobless rate, not 4%), however wide the axis is. */
+    const tile = x => ui.num(x, Q.step < 1 ? places(Q) : 0) + (Q.unit === '%' ? '%' : '');
+    const has = key && Number.isFinite(key.answer), miss = x => tile(Math.abs(x - key.answer));
     return ui.bars(bins.map((b, i) => ({ label: fmt(b.lo), mark: i === ai ? '▲ ' + label.toLowerCase() : '', parts: [{ n: b.n, color: i === ai ? 'var(--teal)' : '#b7c6c2' }] })), { aria: 'Distribution of the class guesses' }) +
-      ui.tiles([['Class median', fmt(split.median)], ['Answers', split.n], ...(has ? [[label, `<span style="color:var(--teal-dark)">${fmt(key.answer)}</span>`, 'hi'], ['Class median missed by', miss(split.median)]] : []),
-        ...(has && Number.isFinite(key.bench) ? [[`Benchmark (${fmt(key.bench)}) missed by`, miss(key.bench)]] : [])]) +
+      ui.tiles([['Class median', tile(split.median)], ['Answers', split.n], ...(has ? [[label, `<span style="color:var(--teal-dark)">${tile(key.answer)}</span>`, 'hi'], ['Class median missed by', miss(split.median)]] : []),
+        ...(has && Number.isFinite(key.bench) ? [[`Benchmark (${tile(key.bench)}) missed by`, miss(key.bench)]] : [])]) +
       (key && key.source ? `<p class="note">${esc(key.source)}</p>` : '');
   }
 
@@ -142,8 +155,9 @@
       const talk = k === 'review' && s2 && s2.n ? '<p class="note" style="font-size:1rem"><b>Turn to your neighbor:</b> if your answer changed, what convinced you? If it did not, what would have?</p>' : '';
       if (Q.type === 'choice') return top + fig + status + optionBars(Q, k === 'vote' ? null : s1, k === 'review' && s2 && s2.n ? s2 : null, k === 'review' ? key : null) + (k === 'review' ? `${talk}<div class="split" style="align-items:start">${key.explain ? `<div class="banner" style="margin:8px 0"><strong>Why</strong>${key.explain}</div>` : '<div></div>'}<div>${key.fixed ? `<div class="label">The correct entries</div>${taccounts(key.fixed, null, Q)}` : ''}</div></div>` : '');
       const sp = k === 'review' ? (s2 && s2.n ? s2 : s1) : k === 'revote' ? s1 : null;
-      const side = (k === 'review' && Q.type === 'prob' ? `<div class="banner" style="margin:6px 0"><strong style="font-size:1.2em">${key.outcome || (key.answer === 100 ? 'It happened.' : 'It did not happen.')}</strong></div>` : '') + (sp ? numberSummary(Q, sp, k === 'review' ? key : null, s.answerLabel) : '') + (k === 'review' && key.explain ? `<div class="banner"><strong>Why</strong>${key.explain}</div>` : '') + (k === 'review' && s.keyNote ? `<p class="note">${s.keyNote}</p>` : '');
-      return top + (fig ? `<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start"><div>${fig}</div><div>${status}${side}</div></div>` : status + side);
+      const side = (k === 'review' && Q.type === 'prob' ? `<div class="banner" style="margin:6px 0"><strong style="font-size:1.2em">${key.outcome || (key.answer === 100 ? 'It happened.' : 'It did not happen.')}</strong></div>` : '') + (sp ? numberSummary(Q, sp, k === 'review' ? key : null, s.answerLabel) : '') ;
+      const why = (k === 'review' && key.explain ? `<div class="banner"><strong>Why</strong>${key.explain}</div>` : '') + (k === 'review' && s.keyNote ? `<p class="note">${s.keyNote}</p>` : '');
+      return top + (fig ? `<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start"><div>${fig}${why}</div><div>${status}${side}</div></div>` : status + side + why);
     }
     if (S.phase === 'closed') return `${head}<h2>That's the set</h2><p class="sub">Results in a moment.</p>`;
     const h = S.history.find(x => x.roundNo === S.roundNo); if (!h) return head;
@@ -152,7 +166,7 @@
   function summaryTable(h) {
     const nIn = h.result.nIn, matched = h.result.perQ.some(r => r.m);
     return ui.table(['Question', 'First answer right', 'Final answer right', ...(matched ? ['Answered both times: right first → right final'] : []), 'Answers'], h.result.perQ.map((r, i) => [`${i + 1}. ${h.settings.questions[i].prompt.replace(/<[^>]+>/g, '').slice(0, 70)}…`,
-      r.first != null ? ui.pct(r.first) : r.brier1 != null ? 'Brier ' + r.brier1.toFixed(2) : (r.err1 != null ? 'median miss ' + ui.num(r.err1, 1) : '—'), r.final != null ? `<b>${ui.pct(r.final)}</b>` : r.brier2 != null ? `<b>Brier ${r.brier2.toFixed(2)}</b>` : (r.err2 != null ? 'median miss ' + ui.num(r.err2, 1) : '—'),
+      r.first != null ? ui.pct(r.first) : r.brier1 != null ? 'Brier ' + r.brier1.toFixed(2) : (r.err1 != null ? 'median miss ' + ui.num(r.err1, places(h.settings.questions[i])) : '—'), r.final != null ? `<b>${ui.pct(r.final)}</b>` : r.brier2 != null ? `<b>Brier ${r.brier2.toFixed(2)}</b>` : (r.err2 != null ? 'median miss ' + ui.num(r.err2, places(h.settings.questions[i])) : '—'),
       ...(matched ? [r.m ? `${ui.pct(r.m1)} → ${ui.pct(r.m2)} (${r.m} students; ${r.up} switched to right, ${r.down} away)` : '—'] : []), nIn ? `${r.n} of ${nIn}` : r.n])) +
       (matched ? '<p class="note">The matched column counts only students who answered both the vote and the revote, so missing answers cannot make the class look as if it improved.</p>' : '') +
       (h.result.perQ.some(r => r.brier2 != null) ? '<p class="note">Brier score: the average squared gap between the probability and what happened (1 if it did, 0 if not). 0 is perfect; always saying 50% scores 0.25. Judge the whole set, not one question.</p>' : '');
@@ -172,8 +186,8 @@
         const v = fin ? (Q.type === 'prob' ? fin.p : fin.value) : null;
         const kn = s.keyNote ? `<p class="note">${s.keyNote}</p>` : '';
         if (Q.type === 'prob') return head + `<div class="banner"><strong>${key.outcome || (key.answer === 100 ? 'It happened.' : 'It did not happen.')}</strong>${v != null ? `You said ${Math.round(v)}%.` : ''}</div>${key.explain ? `<p class="sub">${key.explain}</p>` : ''}${kn}`;
-        const u = Q.unit === '%' ? '%' : '';
-        return head + `<div class="banner"><strong>${esc(s.answerLabel || 'Actual')}: ${Number.isFinite(key.answer) ? ui.num(key.answer, 1) + u : '—'}</strong>${v != null ? `You said ${ui.num(v, 1)}${u}.` : ''}${Number.isFinite(key.bench) ? ` Benchmark: ${ui.num(key.bench, 1)}${u}.` : ''}</div>${key.source ? `<p class="note">${esc(key.source)}</p>` : ''}${key.explain ? `<p class="sub">${key.explain}</p>` : ''}${kn}`;
+        const u = Q.unit === '%' ? '%' : '', dg = places(Q);
+        return head + `<div class="banner"><strong>${esc(s.answerLabel || 'Actual')}: ${Number.isFinite(key.answer) ? ui.num(key.answer, dg) + u : '—'}</strong>${v != null ? `You said ${ui.num(v, dg)}${u}.` : ''}${Number.isFinite(key.bench) ? ` Benchmark: ${ui.num(key.bench, dg)}${u}.` : ''}</div>${key.source ? `<p class="note">${esc(key.source)}</p>` : ''}${key.explain ? `<p class="sub">${key.explain}</p>` : ''}${kn}`;
       }
       if (Q.type === 'choice') return head + `<div style="display:grid;gap:8px">${Q.options.map(o => `<button class="choice" data-choice="${o.id}" aria-pressed="${!!mine && mine.choice === o.id}"><b>${o.id.toUpperCase()}.</b> <span style="display:inline;color:var(--ink)">${o.text}</span></button>`).join('')}</div><p class="msg good" id="receipt">${mine ? 'Answer in. You can change it until the instructor moves on.' : ''}</p>`;
       const cur = mine ? (Q.type === 'prob' ? mine.p : mine.value) : '';
@@ -247,7 +261,7 @@
 
   const game = { id: 'class-check', title: 'Class Check', eyebrow: 'Answer, discuss, answer again', tagline: 'Short question sets: everyone answers, the class sees how it split, neighbors argue it out, and everyone answers again.',
     fields, presets, buildSettings, steps, rules, afterStep, controls, renderProjector, renderStudent, wireStudent, renderInstructor, resolve, sim, exportRows,
-    openLabel: 'Start the questions', closeLabel: () => 'End the set', compare: false };
+    openLabel: 'Start the questions', closeLabel: () => 'End the set', earlyEnd, compare: false };
   window.CLASSROOM_GAME = game;
   if (!window.CLASSROOM_NO_START) window.Classroom.start(game);
 })();

@@ -243,8 +243,8 @@
   function debrief(S, hh) {
     const r = hh.result, a = k => afterLoss(bankOf(k), r.lossPct);
     return {
-      explain: `Repair A reached 8.0% of RWA without a dollar of new equity, and still failed leverage at 4.0%. What did the leverage ratio see that RWA missed? After the ${r.lossPct}% loss, A is at ${p1(a('A').rb)} and ${p1(a('A').lev)}; C took the largest dollar loss (${n2(a('C').loss)}) and kept the most equity (${n2(a('C').bank.eq)}). Why?`,
-      transfer: 'B and C both pass. What does the economy lose when banks repair by shrinking (40 of lending gone)? Who gives something up when they repair by issuing equity? And why do regulators watch a risk-based ratio and a leverage ratio together?',
+      explain: `Repair A reached 8.0% of RWA without a dollar of new equity, and still failed leverage at 4.0%. What did the leverage ratio see that RWA missed? After the ${r.lossPct}% loss, A is at ${p1(a('A').rb)} and ${p1(a('A').lev)}; C and D took the largest dollar loss (${n2(a('C').loss)}), but C kept the most equity (${n2(a('C').bank.eq)}). Why?`,
+      transfer: 'Before the loss, B and C both passed. What does the economy lose when banks repair by shrinking (40 of lending gone)? Who gives something up when they repair by issuing equity? And why do regulators watch a risk-based ratio and a leverage ratio together?',
       next: r.lossPct < 6 ? 'If the loss were 6% of loans instead, which repair would leave the bank below zero? Is that bank short of cash?' : '',
       check: CHECK
     };

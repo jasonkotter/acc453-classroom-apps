@@ -21,14 +21,14 @@
     { id: 'miss', label: 'Missed-deadline cost ($ per payment)', type: 'number', min: 0, max: 200 },
     { id: 'seed', label: 'Network (same number = same obligations)', type: 'number', min: 1, max: 999 }
   ];
-  const base = { hours: 4, owe: 3, bal: 100, odRate: 10, delay: 5, miss: 30, seed: 1 };
+  const base = { hours: 4, owe: 3, bal: 0, odRate: 10, delay: 5, miss: 30, seed: 1 };
   const presets = [
     { id: 'gross', label: 'Gross settlement, costly credit', note: 'Each payment needs the money now. Sending more than you hold costs 10% of your peak overdraft each hour; waiting costs $5 a payment an hour.', values: Object.assign({ mode: 'gross' }, base) },
     { id: 'net', label: 'Same payments, netted each hour', note: 'The same obligations and balances. Payments sent in an hour are netted: you need money only for what you owe beyond what you receive.', values: Object.assign({ mode: 'net' }, base) },
     { id: 'free', label: 'Gross, free daylight credit', note: 'Back to gross settlement, but the central bank lends intraday for free (the credit fee is 0).', values: Object.assign({ mode: 'gross' }, base, { odRate: 0 }) }
   ];
   const clean = v => { v = v || {}; const n = (x, d, lo, hi) => { x = Number(x); return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
-    return { mode: v.mode === 'net' ? 'net' : 'gross', hours: Math.round(n(v.hours, 4, 2, 6)), owe: Math.round(n(v.owe, 3, 1, 6)), bal: n(v.bal, 100, 0, 1000), odRate: n(v.odRate, 10, 0, 50), delay: n(v.delay, 5, 0, 50), miss: n(v.miss, 30, 0, 200), seed: Math.round(n(v.seed, 1, 1, 999)) }; };
+    return { mode: v.mode === 'net' ? 'net' : 'gross', hours: Math.round(n(v.hours, 4, 2, 6)), owe: Math.round(n(v.owe, 3, 1, 6)), bal: n(v.bal, 0, 0, 1000), odRate: n(v.odRate, 10, 0, 50), delay: n(v.delay, 5, 0, 50), miss: n(v.miss, 30, 0, 200), seed: Math.round(n(v.seed, 1, 1, 999)) }; };
   function buildSettings(v) {
     const s = clean(v), send = { type: 'int', label: 'Payments to send', min: 0, maxPriv: 'nPend' };
     s.input = { '1': { required: ['send', 'predict'], fields: { send, predict: { type: 'int', label: 'Your prediction', min: 0, max: 100 } } }, '*': { required: ['send'], fields: { send } } };
@@ -39,7 +39,7 @@
   function rules(s) {
     s = clean(s);
     return `<ul class="rules">
-      <li>You are a bank. You start with a <b>${whole(s.bal)} balance</b> at the central bank and owe <b>${s.owe} payments of ${whole(PAY)}</b> to other banks. Other banks owe you ${s.owe} payments too.</li>
+      <li>You are a bank. You start with ${s.bal ? `a <b>${whole(s.bal)} balance</b>` : '<b>no money</b>'} at the central bank and owe <b>${s.owe} payments of ${whole(PAY)}</b> to other banks. Other banks owe you ${s.owe} payments too.</li>
       <li>The day has ${s.hours} hours. Each hour, choose how many of your waiting payments to <b>send</b>.</li>
       <li>${s.mode === 'gross'
         ? `<b>Gross settlement:</b> payments sent this hour settle one at a time, in random order. If you send more than you hold, the central bank lends you the difference${s.odRate ? `: you pay <b>${s.odRate}% of your largest overdraft</b> in each hour` : ' <b>for free</b>'}.`
@@ -126,7 +126,7 @@
     const s = clean(S.settings), head = `<div class="label">Round ${S.roundNo} · ${esc(S.label)}</div>`;
     if (S.phase === 'instructions') return `${head}<h2>Move the money</h2><div class="split"><div>${rules(s)}${ctx.joinLine()}</div><div>${comparison(S)}</div></div>`;
     const T = S.pub.total || 1, hist = S.pub.hist || [], last = hist[hist.length - 1];
-    const tiles = ui.tiles([['Payments done', `${last ? last.done : 0} of ${T}`, 'hi'], ['Waiting', last ? last.waiting : T], ['Credit used last hour (sum of each bank\'s peak)', whole(last ? last.credit : 0)], ['Idle money at the end of last hour, at banks with payments waiting', whole(last ? last.idle : 0)]]);
+    const tiles = ui.tiles([['Payments done', `${last ? last.done : 0} of ${T}`, 'hi'], ['Waiting', last ? last.waiting : T], ['Credit used last hour', whole(last ? last.credit : 0)], ['Money sitting idle', whole(last ? last.idle : 0)]]);
     if (S.phase === 'open' || S.phase === 'closed') {
       return `${head}<h2>${S.phase === 'open' ? (S.pending ? 'Settling…' : `Hour ${S.step} of ${s.hours}: send or hold?`) : 'The day is over'}</h2>${tiles}
         <div class="split"><div><div class="banner warn"><strong>${S.nMoved} of ${S.nPlayers} banks have decided</strong>${modeName(s)}. No answer = hold everything this hour.</div>${ctx.joinLine()}</div><div>${chart(S)}</div></div>`;
@@ -136,12 +136,12 @@
     return `${head}<div class="split"><div><div class="label">${modeName(s)}</div><div class="lead">${pct(r.done2)}</div>
       <p class="sub">of payments done by hour ${r.predHour}${r.predict != null ? ` (the class predicted ${pct(r.predict)})` : ''}. By the end of the day: ${pct(r.doneEnd)}${r.missed ? `; <b>${r.missed} missed the deadline</b>` : ''}.</p>
       ${ui.tiles([['Peak intraday credit', whole(r.peakCredit)], ['Credit fees', whole(r.fees)], ['Delay costs', whole(r.delay)], ['Missed-deadline costs', whole(r.missCost)]])}
-      <p class="note">Every bank was owed exactly as much as it owed. The money was there; the question was who would send first.</p></div>
+      <p class="note">Every bank was owed exactly as much as it owed. The question was who would send first.</p></div>
       <div>${chart(S)}</div></div>${comparison(S)}`;
   }
   function renderStudent(S, me) {
     const s = clean(S.settings), p = me.priv[S.roundNo] || {};
-    if (S.phase === 'instructions') return `<h2>Get ready</h2>${ui.brief(`a ${whole(s.bal)} balance and ${s.owe} payments of ${whole(PAY)} to send. Other banks owe you ${s.owe} payments too.`, `each hour, how many of your waiting payments to send.${S.step <= 1 ? ' In hour 1, also a prediction.' : ''}`, s.mode === 'gross' ? `payments settle one at a time. Going below zero means borrowing from the central bank${s.odRate ? ` at ${s.odRate}% of your largest overdraft that hour` : ' for free'}. Waiting costs ${whole(s.delay)} a payment an hour.` : `payments sent in the same hour are netted. Waiting costs ${whole(s.delay)} a payment an hour.`)}
+    if (S.phase === 'instructions') return `<h2>Get ready</h2>${ui.brief(`${s.bal ? `a ${whole(s.bal)} balance` : 'no money yet'} and ${s.owe} payments of ${whole(PAY)} to send. Other banks owe you ${s.owe} payments too.`, `each hour, how many of your waiting payments to send.${S.step <= 1 ? ' In hour 1, also a prediction.' : ''}`, s.mode === 'gross' ? `payments settle one at a time. Going below zero means borrowing from the central bank${s.odRate ? ` at ${s.odRate}% of your largest overdraft that hour` : ' for free'}. Waiting costs ${whole(s.delay)} a payment an hour.` : `payments sent in the same hour are netted. Waiting costs ${whole(s.delay)} a payment an hour.`)}
       <details open><summary>Worked example: three banks in a circle</summary><p class="note" style="margin:6px 0 0">A owes B $100, B owes C $100, C owes A $100, and each starts with $0. If everyone waits for money to arrive, nothing moves and each pays the delay cost. If A sends first, it goes $100 below zero${s.mode === 'gross' && s.odRate ? ` (a ${whole(PAY * s.odRate / 100)} credit fee)` : ''}; B receives $100 and can pay C; C can then pay A, which brings A back to zero. One bank going first moved all three payments.</p></details>`;
     const book = ui.tiles([['Your balance', whole(p.bal)], ['Payments waiting', p.nPend ?? 0], ['Received so far', `${p.recv || 0} of ${s.owe}`], ['Your costs so far', whole((p.fee || 0) + (p.delayCost || 0))]]);
     if (S.phase === 'open') {
@@ -160,7 +160,7 @@
   function wireStudent(root, ctx) {
     root.querySelectorAll('[data-send]').forEach(b => b.onclick = () => {
       const d = { send: Number(b.dataset.send) }, pr = root.querySelector('#gPred');
-      if (pr) { if (pr.value === '') return ctx.say('Enter your prediction first.'); d.predict = Math.max(0, Math.min(100, Math.round(Number(pr.value)))); }
+      if (pr) { const v = Math.round(Number(pr.value)); if (pr.value === '') return ctx.say('Enter your prediction first.'); if (!(v >= 0 && v <= 100)) return ctx.say('Your prediction is a percentage: enter a number from 0 to 100.'); d.predict = v; }
       ctx.submit(d);
     });
   }
@@ -184,7 +184,7 @@
     return {
       explain: `${pct(r.done2)} of payments were done by hour ${r.predHour}${r.predict != null ? ` (the class predicted ${pct(r.predict)})` : ''} and ${pct(r.doneEnd)} by the end of the day. Peak intraday credit was ${whole(r.peakCredit)}. Every bank was owed exactly what it owed, so explain how one bank's waiting made the next bank wait${s.mode === 'gross' && s.odRate ? ', and why the credit fee made waiting look sensible to each bank' : ''}.`,
       transfer: s.mode === 'net' ? 'Netting needed far less money during the day. What happens if one bank fails before the end-of-hour settlement: whose payments unwind, and who is left short? Why does the Fed\'s own system, Fedwire, settle each payment in full as it goes?'
-        : 'The Fed lends intraday credit to banks and charges a fee for large overdrafts. In March 2020 payments surged and banks hoarded cash. What could a central bank do to keep payments moving, and what risk would it take on?',
+        : 'The Fed lends to banks within the day, free against collateral and for a small fee without it. In March 2020 payments to the largest dealer banks ran more than two hours late on the worst day, as big banks held on to cash. What could a central bank do to keep payments moving, and what risk would it take on?',
       check: { q: 'Three banks each start with $0. A owes B $100, B owes C $100, and C owes A $100. Payments settle one at a time. If A sends first by borrowing $100 of intraday credit, how much credit does the system need to make all three payments?',
         options: [['a', '$100: A\'s, and only until C pays A'], ['b', '$300: one overdraft for each bank'], ['c', '$0: the payments cannot settle without money'], ['d', 'They cannot all be made']], answer: 'a',
         why: 'Once A\'s payment lands, B can pay C, and C can pay A, which repays A\'s overdraft. $100 of credit settles $300 of payments. If everyone waits for someone else, nothing moves: gridlock. With netting, each bank\'s net position is zero, so no money is needed at all.',
